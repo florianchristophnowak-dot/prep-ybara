@@ -74,6 +74,7 @@ import {
   geaenderteFelder, eintraegeFuer, aktuellerStand, wendeAn as wendeVerlaufAn,
 } from './versionsverlauf.js';
 import { erstelleVerlaufSpeicher } from './verlauf-speicher.js';
+import { dauerSpanne, setzePhasendauer, phaseEinfuegenNach } from './phasendauer.js';
 /* Wohin ein aufgeklapptes ⋯-Menü gehört. Reine Rechnung, damit die
    Regel prüfbar bleibt – die Oberfläche setzt sie nur um. */
 import { menuePosition } from './kontextmenue.js';
@@ -150,7 +151,7 @@ import {
   ArrowDown, ArrowLeft, ArrowRight, Ban, Binoculars, CalendarClock, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
   Archive, CalendarCheck, CalendarRange, Check, CircleHelp, ClipboardCheck, ClipboardPaste, Copy, Download, Eraser, Eye,
   FileClock, FileDown, FileText, Grid3x3, Library, Link2, ListTree, Maximize2, MoreHorizontal, NotebookPen, Palmtree,
-  GraduationCap, Pencil, Play, Plus, Rows3, Scissors, Search, Settings,
+  GraduationCap, ListPlus, Minus, Pencil, Play, Plus, Rows3, Scissors, Search, Settings,
   Square, Star, Sun, Trash2, Unlink, X,
 } from 'lucide-react';
 
@@ -187,6 +188,33 @@ function addMinutesToHHMM(hhmm, addMin){
   const base = parseHHMM(hhmm);
   if (!Number.isFinite(base)) return '';
   return formatHHMM(base + (Number(addMin) || 0));
+}
+
+/* Was die Durchführungsansicht von einer Stunde braucht. Steht hier
+   und nicht im Editor, damit "Heute" eine Stunde starten kann, ohne sie
+   vorher zu öffnen. */
+function durchfuehrungsSnapshot({ lesson, weekStart, dayIndex, slotIndex, lessonTitle, phaseTimes }){
+  const l = lesson || {};
+  const meta = [String(l.classGroup || '').trim(), String(l.subject || '').trim()].filter(Boolean).join(' · ');
+  return {
+    kind: 'prepybara-execution-v1',
+    lessonId: `${weekStart}-${dayIndex}-${slotIndex}`,
+    lessonTitle,
+    meta,
+    createdAt: new Date().toISOString(),
+    homework: String(l.homework || ''),
+    phases: (l.phases || []).map((ph, i)=>( {
+      id: ph.id,
+      title: String(ph.title || ''),
+      duration: Number(ph.duration) || 0,
+      start: phaseTimes?.[i]?.start || '',
+      end: phaseTimes?.[i]?.end || '',
+      socialForm: String(ph.socialForm || ''),
+      content: String(ph.content || ''),
+      materialsMedia: String(ph.materialsMedia || ''),
+      remarks: String(ph.remarks || '')
+    } ))
+  };
 }
 
 function getLessonStartTime(schoolCalendar, slotIndex){
@@ -3001,7 +3029,7 @@ function SequenceProgress({ progress, kompakt = false }){
    einem Knopf ist kein gültiges HTML, und Tastatur wie Bildschirmleser
    könnten die beiden Ziele nicht auseinanderhalten.
    ============================================================ */
-function TodayView({ heute, todayISO, getSeqProgress, onOpenLesson, onOpenTodos, onOpenWeek, onBeobachten = null }){
+function TodayView({ heute, todayISO, getSeqProgress, onOpenLesson, onOpenTodos, onOpenWeek, onBeobachten = null, onDurchfuehren = null }){
   const datum = new Date(`${todayISO}T00:00:00`);
   const wochentag = Number.isNaN(datum.getTime())
     ? '' : datum.toLocaleDateString('de-DE', { weekday: 'long' });
@@ -3037,6 +3065,9 @@ function TodayView({ heute, todayISO, getSeqProgress, onOpenLesson, onOpenTodos,
               /* Beobachten setzt eine Klasse voraus – ohne sie gibt es
                  keine Lerngruppe, zu der Lernende gehören könnten. */
               const kannBeobachten = typeof onBeobachten === 'function' && Boolean(String(l.classGroup || '').trim());
+              /* Durchführen braucht Phasen – ohne sie gäbe es nichts
+                 abzulaufen. */
+              const kannDurchfuehren = typeof onDurchfuehren === 'function' && (l.phases || []).length > 0;
               return (
                 <div key={s.key} className="todayZeile">
                   <button
@@ -3055,6 +3086,17 @@ function TodayView({ heute, todayISO, getSeqProgress, onOpenLesson, onOpenTodos,
                       {p ? <SequenceProgress progress={p} kompakt /> : null}
                     </span>
                   </button>
+                  {kannDurchfuehren ? (
+                    <button
+                      type="button"
+                      className="btn todayBeobachten"
+                      onClick={()=>onDurchfuehren(s.dayIndex, s.slotIndex, l)}
+                      title="Durchführungsansicht dieser Stunde öffnen"
+                      aria-label={`Durchführen: ${thema || [l.classGroup, l.subject].filter(Boolean).join(' · ')}, ${s.slotIndex + 1}. Stunde`}
+                    >
+                      <Play {...ICON_SM} /> Durchführen
+                    </button>
+                  ) : null}
                   {kannBeobachten ? (
                     <button
                       type="button"
@@ -5563,6 +5605,26 @@ const classGroupSuggestions = useMemo(()=>{
     })).catch(()=>{});
   }, [verlaufSpeicher, imArchiv, liveDb, stundenLabel]);
 
+  /* Was beim Überschreiben einer belegten Stunde tatsächlich passiert:
+     Vor dem Ersetzen legt sichereStunde die bisherige Fassung im
+     Versionsverlauf ab. "Nicht rückgängig zu machen" stimmt nur, wenn
+     dieser Verlauf nicht zur Verfügung steht. */
+  const hinweisUeberschreiben = ()=> (verlaufSpeicher.verfuegbar && !imArchiv)
+    ? 'Die bisherige Fassung wird vorher im Versionsverlauf der Stunde gesichert und lässt sich dort wiederherstellen.'
+    : 'Das lässt sich nicht rückgängig machen.';
+
+  const oeffneDurchfuehrung = (snapshot)=>{
+    if (capabilities.executionWindow) {
+      platform.openExecutionWindow(snapshot);
+      /* Die Durchführung ist eine Funktion, die man beim ersten
+         Mal erklärt bekommen sollte – aber erst, nachdem sie
+         offen ist. */
+      setTimeout(()=>pruefeHinweis('durchfuehrung'), 600);
+    } else {
+      showToast('Durchführungsansicht ist nur in der Desktop-App verfügbar.', { tone: 'warning' });
+    }
+  };
+
   const sichereSequenz = useCallback((sequenceId, ausloeser, { felder = [] } = {})=>{
     if (!verlaufSpeicher.verfuegbar || imArchiv) return;
     const id = String(sequenceId || '');
@@ -5829,8 +5891,9 @@ const classGroupSuggestions = useMemo(()=>{
   }, [undoLast, imArchiv]);
 
   /* ---- Wochenabschluss ------------------------------------------------
-     Erscheint beim Verlassen der Woche und freitags – höchstens einmal je
-     Woche und Sitzung. Der Merker liegt nur im Speicher: er soll nicht in
+     Erscheint beim Verlassen der Wochenansicht – aber nur für eine
+     vergangene Woche oder für die laufende ab Freitag, und höchstens
+     einmal je Woche und Sitzung. Der Merker liegt nur im Speicher: er soll nicht in
      die Datenbank, sondern beim nächsten Start wieder greifen. */
   const [reviewWeek, setReviewWeek] = useState(null);
   const reviewGezeigt = useRef(new Set());
@@ -5847,6 +5910,15 @@ const classGroupSuggestions = useMemo(()=>{
     // Beim Verlassen der Wochenansicht
     if (view.name === 'week') return;
     if (!vorher || reviewGezeigt.current.has(vorher)) return;
+    /* Nur für eine Woche, die tatsächlich vorbei ist – oder für die
+       laufende ab Freitag. Am Montag beim Wechsel nach "Heute" einen
+       Rückblick auf eine gerade begonnene Woche zu zeigen, wäre ein
+       Abschluss ohne Woche. Künftige Wochen ohnehin nicht. */
+    const jetzt = new Date();
+    const dieseWoche = toISODate(startOfWeekMonday(jetzt));
+    const wocheVorbei = vorher < dieseWoche;
+    const abFreitag = vorher === dieseWoche && (jetzt.getDay() === 0 || jetzt.getDay() >= 5);
+    if (!wocheVorbei && !abFreitag) return;
     const z = weekSummary(db, vorher);
     if (!z.gesamt) return;                     // leere Woche: nichts zu berichten
     reviewGezeigt.current.add(vorher);
@@ -7012,7 +7084,7 @@ useEffect(()=>{
     if (targetHas) {
       const ok = await askConfirm({
         title: 'Zielstunde ist bereits belegt',
-        body: 'Die dort geplante Stunde wird durch den Inhalt der Zwischenablage ersetzt. Das lässt sich nicht rückgängig machen.',
+        body: `Die dort geplante Stunde wird durch den Inhalt der Zwischenablage ersetzt. ${hinweisUeberschreiben()}`,
         confirmLabel: 'Überschreiben',
         tone: 'danger',
       });
@@ -7102,7 +7174,7 @@ useEffect(()=>{
       if (toW.lessons?.[toKey]) {
         const ok = await askConfirm({
           title: 'Zielstunde ist bereits belegt',
-          body: 'Die dort geplante Stunde wird durch die kopierte ersetzt. Das lässt sich nicht rückgängig machen.',
+          body: `Die dort geplante Stunde wird durch die kopierte ersetzt. ${hinweisUeberschreiben()}`,
           confirmLabel: 'Überschreiben',
           tone: 'danger',
         });
@@ -8903,6 +8975,16 @@ const doExportDocx = async (html, suggestedName) => {
           onBeobachten={imArchiv ? null : ((dayIndex, slotIndex, lesson)=> oeffneBeobachtung(
             toISODate(startOfWeekMonday(fromISODate(todayISO))), dayIndex, slotIndex, lesson,
           ))}
+          onDurchfuehren={(imArchiv || !capabilities.executionWindow) ? null : ((dayIndex, slotIndex, lesson)=>{
+            const weekStart = toISODate(startOfWeekMonday(fromISODate(todayISO)));
+            const dateISO = toISODate(addDays(fromISODate(weekStart), dayIndex));
+            const span = blockSpanOf(lesson);
+            oeffneDurchfuehrung(durchfuehrungsSnapshot({
+              lesson, weekStart, dayIndex, slotIndex,
+              lessonTitle: `${DAYS[dayIndex]} · ${formatDateDE(dateISO)} · ${stundenBereichLabel(slotIndex, span)}`,
+              phaseTimes: computePhaseTimes(lesson?.phases || [], getLessonStartTime(schoolCalendar, slotIndex)),
+            }));
+          })}
         />
       );
     }
@@ -9277,17 +9359,7 @@ const doExportDocx = async (html, suggestedName) => {
         onHideSubjectSuggestion={(label)=>hideSuggestion('subject', label)}
         onExportPdf={doExportPdf}
           onExportDocx={doExportDocx}
-        onOpenExecution={(snapshot)=>{
-          if (capabilities.executionWindow) {
-            platform.openExecutionWindow(snapshot);
-            /* Die Durchführung ist eine Funktion, die man beim ersten
-               Mal erklärt bekommen sollte – aber erst, nachdem sie
-               offen ist. */
-            setTimeout(()=>pruefeHinweis('durchfuehrung'), 600);
-          } else {
-            showToast('Durchführungsansicht ist nur in der Desktop-App verfügbar.', { tone: 'warning' });
-          }
-        }}
+        onOpenExecution={oeffneDurchfuehrung}
         onDraftTopicChange={(t)=>{ lessonDraftTopicRef.current = String(t || ''); }}
         /* Nur während der Einführung: Woran der Coachmark erkennt, was
            schon eingetragen ist – am Entwurf, nicht am gespeicherten
@@ -11340,6 +11412,19 @@ const gColor = useMemo(()=>{
     })());
   };
 
+  /* Dauer direkt setzen: der Ausgleich kommt immer aus der folgenden
+     Phase (bei der letzten aus der vorherigen) – wie beim Ziehen am
+     Zeitstrahl. Siehe phasendauer.js. */
+  const setDuration = (index, minuten) => {
+    setPhases(setzePhasendauer(local.phases, index, minuten));
+  };
+
+  /* Eine neue Phase direkt hinter dieser einfügen; ihre Minuten kommen
+     aus der Phase, hinter der sie entsteht. */
+  const insertPhaseAfter = (index) => {
+    setPhases(phaseEinfuegenNach(deepClone(local.phases), index, neuePhase('Neue Phase', 5), 5));
+  };
+
   const removePhase = (index) => {
     setPhases((() => {
       const phases = deepClone(local.phases);
@@ -11388,33 +11473,9 @@ const exportDocx = () => {
       return;
     }
 
-    const metaBits = [];
-    const cg = (local.classGroup || '').trim();
-    const sj = (local.subject || '').trim();
-    if (cg) metaBits.push(cg);
-    if (sj) metaBits.push(sj);
-    const meta = metaBits.join(' · ');
-
-    const snap = {
-      kind: 'prepybara-execution-v1',
-      lessonId: `${weekStart}-${dayIndex}-${slotIndex}`,
-      lessonTitle,
-      meta,
-      createdAt: new Date().toISOString(),
-      homework: String(local.homework || ''),
-      phases: (local.phases || []).map((ph, i)=>( {
-        id: ph.id,
-        title: String(ph.title || ''),
-        duration: Number(ph.duration) || 0,
-        start: phaseTimes?.[i]?.start || '',
-        end: phaseTimes?.[i]?.end || '',
-        socialForm: String(ph.socialForm || ''),
-        content: String(ph.content || ''),
-        materialsMedia: String(ph.materialsMedia || ''),
-        remarks: String(ph.remarks || '')
-      } ))
-    };
-
+    const snap = durchfuehrungsSnapshot({
+      lesson: local, weekStart, dayIndex, slotIndex, lessonTitle, phaseTimes,
+    });
     onOpenExecution(snap);
   };
 
@@ -11475,7 +11536,6 @@ const exportDocx = () => {
               {capabilities.executionWindow ? (
                 <button className="btn success" onClick={startExecution}><Play {...ICON_SM} /> Durchführung</button>
               ) : null}
-              <button className="btn danger" onClick={onDeleteLesson}>Stunde löschen</button>
             </>
           ) : null}
           {capabilities.docxExport ? (
@@ -11483,6 +11543,14 @@ const exportDocx = () => {
           ) : null}
           {capabilities.pdfExport ? (
             <button className="btn iconBtn-pdf" onClick={exportPdf} title="Als PDF speichern"><FileDown {...ICON_SM} /> PDF speichern</button>
+          ) : null}
+          {/* Löschen braucht man selten und es wiegt schwer. Als roter
+              Knopf zwischen Nachbereiten und Durchführung lag es genau
+              dort, wo man täglich klickt – jetzt steht es im ⋯-Menü. */}
+          {!readOnly ? (
+            <KebabMenu titel="Weitere Aktionen zu dieser Stunde" eintraege={[
+              { label: 'Stunde löschen', onSelect: onDeleteLesson, tone: 'danger', icon: <Trash2 {...ICON_SM} /> },
+            ]} />
           ) : null}
         </div>
       </div>
@@ -11773,9 +11841,22 @@ const exportDocx = () => {
                         {offen.length === 1 ? '1 Angabe offen' : `${offen.length} Angaben offen`}
                       </span>
                     ) : null}
-                    <span className="badge" title={(phaseTimes?.[idx]?.end && phaseTimes?.[idx]?.start) ? `${phaseTimes[idx].start} – ${phaseTimes[idx].end}` : ''}>
-                      {phaseTimes?.[idx]?.start ? `${phaseTimes[idx].start} · ` : ''}{ph.duration} min
-                    </span>
+                    {phaseTimes?.[idx]?.start ? (
+                      <span className="badge" title={phaseTimes?.[idx]?.end ? `${phaseTimes[idx].start} – ${phaseTimes[idx].end}` : ''}>
+                        {phaseTimes[idx].start}
+                      </span>
+                    ) : null}
+                    <PhasenDauerFeld
+                      wert={ph.duration}
+                      spanne={dauerSpanne(local.phases, idx)}
+                      nummer={idx+1}
+                      ausgleich={local.phases.length < 2 ? '' : (idx < local.phases.length-1 ? 'der folgenden' : 'der vorherigen')}
+                      onChange={(m)=>setDuration(idx, m)}
+                    />
+                    <button className="iconBtn phaseEinfuegen" onClick={()=>insertPhaseAfter(idx)}
+                            title="Neue Phase direkt danach einfügen" aria-label={`Neue Phase nach Phase ${idx+1} einfügen`}>
+                      <ListPlus {...ICON_SM} />
+                    </button>
                     {/* Das Entfernen einer Phase ist eine Nebenhandlung.
                         Als grosse rote Schaltfläche zog es mehr
                         Aufmerksamkeit auf sich als die Planung selbst –
@@ -14290,6 +14371,49 @@ function SequenceManager({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/* Die Dauer einer Phase als Zahl – mit − und + daneben. Mit gedrückter
+   Umschalttaste ändern die Knöpfe in Fünferschritten. Das Feld übernimmt
+   den Wert beim Verlassen oder mit Enter, nicht bei jedem Tastendruck:
+   sonst würde beim Tippen von "18" kurz eine 1 eingetragen und die
+   Nachbarphase sprunghaft verlängert. */
+function PhasenDauerFeld({ wert, spanne, nummer, ausgleich, onChange }){
+  const [text, setText] = useState(String(wert));
+  useEffect(()=>{ setText(String(wert)); }, [wert]);
+  const fest = spanne.max <= spanne.min;
+  const uebernehmen = ()=>{
+    const n = Math.round(Number(text));
+    if (!Number.isFinite(n) || n === wert) { setText(String(wert)); return; }
+    onChange(n);
+  };
+  const schritt = (e, richtung)=> onChange(wert + richtung * (e.shiftKey ? 5 : 1));
+  const hinweis = ausgleich
+    ? `Die Minuten werden mit ${ausgleich} Phase ausgeglichen. Umschalttaste: Fünferschritte.`
+    : 'Die einzige Phase füllt die ganze Stunde.';
+  return (
+    <span className="phasenDauer" title={hinweis}>
+      <button type="button" className="iconBtn phasenDauerKnopf" onClick={(e)=>schritt(e, -1)}
+              disabled={fest || wert <= spanne.min} aria-label={`Phase ${nummer} um eine Minute kürzen`}>
+        <Minus {...ICON_SM} />
+      </button>
+      <input className="input phasenDauerFeld" type="number" inputMode="numeric"
+             min={spanne.min} max={spanne.max} value={text} disabled={fest}
+             aria-label={`Dauer von Phase ${nummer} in Minuten`}
+             onChange={(e)=>setText(e.target.value)}
+             onBlur={uebernehmen}
+             onKeyDown={(e)=>{
+               if (e.key === 'Enter') { e.preventDefault(); uebernehmen(); }
+               if (e.key === 'Escape') setText(String(wert));
+             }} />
+      <span className="small muted">min</span>
+      <button type="button" className="iconBtn phasenDauerKnopf" onClick={(e)=>schritt(e, 1)}
+              disabled={fest || wert >= spanne.max} aria-label={`Phase ${nummer} um eine Minute verlängern`}>
+        <Plus {...ICON_SM} />
+      </button>
+    </span>
   );
 }
 

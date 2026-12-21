@@ -2827,3 +2827,10 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 @media (max-width: 720px) {
   .beobCapyKlasse { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Phasendauer direkt bearbeiten */
+.phasenDauer { display: inline-flex; align-items: center; gap: 4px; }
+.phasenDauerKnopf { width: 28px; height: 28px; }
+.phasenDauerFeld { width: 56px; text-align: center; padding-left: 4px; padding-right: 4px; -moz-appearance: textfield; }
+.phasenDauerFeld::-webkit-outer-spin-button,
+.phasenDauerFeld::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

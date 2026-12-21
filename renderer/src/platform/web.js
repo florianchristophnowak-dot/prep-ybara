@@ -376,6 +376,8 @@ export function createWebPlatform({ appVersion = '', mountExecution = null } = {
        in einem eigenen Fenster wird er über den Kanal angefordert. */
     getExecutionSnapshot: async () => execution.snapshotHolen() || await requestSnapshotOverChannel(),
     onExecutionInit: () => ()=>{},
+    reportExecution: (bericht) => execution.berichten(bericht),
+    onExecutionReport: (cb) => execution.aufBericht(cb),
     onOpenHelp: () => ()=>{},
   };
 }

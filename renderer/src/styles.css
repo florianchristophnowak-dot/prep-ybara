@@ -2834,3 +2834,75 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 .phasenDauerFeld { width: 56px; text-align: center; padding-left: 4px; padding-right: 4px; -moz-appearance: textfield; }
 .phasenDauerFeld::-webkit-outer-spin-button,
 .phasenDauerFeld::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Rahmen der Stunde: zuklappbar wie der fachdidaktische Block */
+.stundenRahmen { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.stundenRahmenKopf {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; cursor: pointer; list-style: none;
+}
+.stundenRahmenKopf::-webkit-details-marker { display: none; }
+.stundenRahmenKopf::before { content: '▸'; color: var(--muted); font-size: var(--fs-sm); flex-shrink: 0; }
+.stundenRahmen[open] > .stundenRahmenKopf::before { content: '▾'; }
+.stundenRahmenTitel { font-weight: var(--fw-bold); }
+.stundenRahmenInhalt { border-top: 1px solid var(--border-light); padding: 12px; }
+
+/* Zeitstrahl einer Einzelstunde bleibt beim Scrollen stehen */
+.timeline--fest { position: sticky; top: 12px; align-self: start; }
+.timeline .phaseBlock { cursor: pointer; }
+@media (max-width: 900px) { .timeline--fest { position: relative; top: auto; } }
+
+/* Durchführung: Stand gegenüber dem Plan und Überziehung */
+.execStand {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline;
+  justify-content: center; padding: 8px 12px; font-size: var(--fs-md);
+  color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums;
+}
+.execStandHaupt { font-weight: var(--fw-bold); color: var(--text); }
+.execStand--knapp .execStandHaupt { color: var(--danger); }
+.execCornerTimer--ueber { color: var(--danger); }
+.execProgressBar--ueber { background: var(--danger); }
+
+/* Nachbereitung in 30 Sekunden */
+.nbKurz {
+  margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--bg-subtle);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.nbKurz .settingsHeading { margin: 0; }
+.nbKurzFrage { display: flex; flex-direction: column; gap: 6px; }
+.nbKurzText { font-weight: var(--fw-bold); }
+.nbKurzWahl { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Plan und tatsächlicher Verlauf */
+.nbVergleich { border-collapse: collapse; width: 100%; max-width: 640px; font-variant-numeric: tabular-nums; }
+.nbVergleich th, .nbVergleich td { padding: 6px 10px; border-bottom: 1px solid var(--border-light); text-align: right; }
+.nbVergleich th[scope="row"], .nbVergleich thead th:first-child { text-align: left; font-weight: var(--fw-normal, 400); }
+.nbVergleich thead th { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-bold); }
+.nbVergleich tfoot th, .nbVergleich tfoot td { font-weight: var(--fw-bold); border-bottom: none; }
+.nbDiffPlus { color: var(--danger); }
+.nbDiffMinus { color: var(--muted); }
+
+/* Stand der Stunde auf der Wochenkarte */
+.stundenMarken { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; color: var(--muted); }
+.stMarke { display: inline-flex; align-items: center; font-size: var(--fs-sm); line-height: 1; }
+.stMarke svg { width: 13px; height: 13px; }
+.stMarke--vorbereitet { color: var(--success); }
+
+/* Erfahrung aus früherer Verwendung */
+.erfahrungBox {
+  border: 1px solid var(--border); border-left: 3px solid var(--primary);
+  border-radius: var(--radius); background: var(--primary-light);
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.erfahrungTitel { font-weight: var(--fw-bold); }
+.erfahrungEintrag { margin-top: 6px; }
+.erfahrungEintrag ul { margin: 2px 0 0; padding-left: 18px; }
+
+/* Unterrichtsbausteine */
+.bausteinDialog { width: min(640px, 94vw); }
+.bausteinListe { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 55vh; overflow: auto; }
+.bausteinZeile { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 8px 10px; border: 1px solid var(--border-light); border-radius: var(--radius); }
+.bausteinText { min-width: 0; }
+.bausteinTitel { font-weight: var(--fw-bold); }
+.bausteinVorschau { color: var(--muted); margin-top: 2px; }

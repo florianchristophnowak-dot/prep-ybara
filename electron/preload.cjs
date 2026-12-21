@@ -41,6 +41,13 @@ contextBridge.exposeInMainWorld('api', {
   // Durchführung / Execution presenter window
   openExecutionWindow: (snapshot) => ipcRenderer.invoke('execution:open', snapshot),
   getExecutionSnapshot: () => ipcRenderer.invoke('execution:get'),
+  reportExecution: (bericht) => ipcRenderer.invoke('execution:report', bericht),
+  onExecutionReport: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const handler = (_evt, payload) => cb(payload);
+    ipcRenderer.on('execution:report', handler);
+    return () => ipcRenderer.removeListener('execution:report', handler);
+  },
   onExecutionInit: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const handler = (_evt, payload) => cb(payload);

@@ -269,8 +269,11 @@ function openHelpWindow(){
 // Therefore the execution renderer also fetches its snapshot via ipcMain.handle('execution:get').
 let executionPayloadByWindowId = new Map();
 let executionPayloadByWebContentsId = new Map();
+/* Wohin der Bericht einer laufenden Durchführung (tatsächliche
+   Phasendauern) zurückgeht: an das Fenster, das sie geöffnet hat. */
+let executionOpenerByWebContentsId = new Map();
 
-function openExecutionWindow(snapshot){
+function openExecutionWindow(snapshot, opener = null){
   /* Präsentationsfenster wie im Release: gross genug für den grossen
      Phasentitel und den Countdown, per Taste F auch im Vollbild. */
   const win = new BrowserWindow({
@@ -291,12 +294,15 @@ function openExecutionWindow(snapshot){
 
   executionPayloadByWindowId.set(win.id, snapshot || null);
   // Key by webContents.id so the execution renderer can reliably request its payload.
+  const wcId = win.webContents.id;
   try {
-    executionPayloadByWebContentsId.set(win.webContents.id, snapshot || null);
+    executionPayloadByWebContentsId.set(wcId, snapshot || null);
+    if (opener) executionOpenerByWebContentsId.set(wcId, opener);
   } catch {}
   win.on('closed', () => {
     executionPayloadByWindowId.delete(win.id);
-    try { executionPayloadByWebContentsId.delete(win.webContents.id); } catch {}
+    executionPayloadByWebContentsId.delete(wcId);
+    executionOpenerByWebContentsId.delete(wcId);
   });
 
   const devUrl = (process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173/').replace(/\/$/, '') + '/?view=execution';
@@ -765,9 +771,21 @@ ipcMain.handle('pocket:import-file', async () => {
   return { name: path.basename(filePaths[0]), content };
 });
 
-ipcMain.handle('execution:open', async (_evt, snapshot) => {
+ipcMain.handle('execution:open', async (evt, snapshot) => {
   try {
-    openExecutionWindow(snapshot);
+    openExecutionWindow(snapshot, evt?.sender || null);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+});
+
+// Bericht der Durchführung (tatsächliche Phasendauern) an das öffnende Fenster.
+ipcMain.handle('execution:report', async (evt, bericht) => {
+  try {
+    const ziel = executionOpenerByWebContentsId.get(evt?.sender?.id);
+    if (!ziel || ziel.isDestroyed()) return { ok: false };
+    ziel.send('execution:report', bericht);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: String(e?.message || e) };

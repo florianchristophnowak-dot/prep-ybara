@@ -56,8 +56,9 @@ export function setzePhasendauer(phases, index, ziel){
 
 /* Fügt `neuePhase` hinter der Phase `index` ein. Die Minuten kommen
    bevorzugt aus genau dieser Phase – dort, wo eingefügt wird, wird
-   auch geteilt. Kann sie nichts abgeben, springt die längste Phase ein.
-   `wunsch` ist die gewünschte Dauer der neuen Phase. */
+   auch geteilt. Kann sie die gewünschte Dauer nicht ganz abgeben,
+   springt die längste Phase ein. `wunsch` ist die gewünschte Dauer
+   der neuen Phase. */
 export function phaseEinfuegenNach(phases, index, neuePhase, wunsch = 5){
   const p = (phases || []).map(ph => ({ ...ph }));
   const neu = { ...neuePhase };
@@ -65,14 +66,15 @@ export function phaseEinfuegenNach(phases, index, neuePhase, wunsch = 5){
   const i = Math.min(Math.max(-1, index), p.length - 1);
 
   const kannAbgeben = (k) => Math.max(0, (Number(p[k]?.duration) || 0) - MIN_PHASE_MIN);
+  const gewuenscht = Math.max(MIN_PHASE_MIN, Math.round(wunsch));
   let quelle = i >= 0 ? i : 0;
-  if (kannAbgeben(quelle) <= 0) {
+  if (kannAbgeben(quelle) < gewuenscht) {
     quelle = 0;
     for (let k = 1; k < p.length; k++) {
       if ((p[k].duration || 0) > (p[quelle].duration || 0)) quelle = k;
     }
   }
-  const nimm = Math.min(kannAbgeben(quelle), Math.max(MIN_PHASE_MIN, Math.round(wunsch)));
+  const nimm = Math.min(kannAbgeben(quelle), gewuenscht);
   p[quelle].duration -= nimm;
   neu.duration = nimm || MIN_PHASE_MIN;
   p.splice(i + 1, 0, neu);

@@ -177,6 +177,10 @@ export function createElectronPlatform(api){
     openExecutionWindow: (snapshot) => api.openExecutionWindow(snapshot),
     getExecutionSnapshot: () => api.getExecutionSnapshot(),
     onExecutionInit: (cb) => (wrap(api.onExecutionInit) ? api.onExecutionInit(cb) : ()=>{}),
+    /* Ältere Preload-Brücken kennen den Rückweg nicht – dann bleibt die
+       Durchführung wie bisher ohne Zeiterfassung in der Stunde. */
+    reportExecution: (bericht) => (typeof api.reportExecution === 'function' ? api.reportExecution(bericht) : Promise.resolve({ ok: false })),
+    onExecutionReport: (cb) => (wrap(api.onExecutionReport) ? api.onExecutionReport(cb) : ()=>{}),
     onOpenHelp: (cb) => (wrap(api.onOpenHelp) ? api.onOpenHelp(cb) : ()=>{}),
     /* Menüpunkt "Import / Export → Prép-ybara Pocket". */
     onPocketMenu: (cb) => (wrap(api.onPocketMenu) ? api.onPocketMenu(cb) : ()=>{}),

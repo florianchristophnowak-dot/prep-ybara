@@ -607,7 +607,7 @@ export const HINWEISE = [
   {
     id: 'durchfuehrung',
     titel: 'Durchführung',
-    text: 'Die Durchführungsansicht zeigt deine Phasen gross, mit Timer. Der Wechsel zur nächsten Phase geschieht auf Klick – an der Planung ändert sie nichts.',
+    text: 'Die Durchführungsansicht zeigt deine Phasen gross, mit Timer. Der Wechsel zur nächsten Phase geschieht auf Klick. Die tatsächlichen Phasendauern werden für die Nachbereitung gespeichert – die Planung selbst bleibt unverändert.',
     ziel: '',
     bedingung: (k)=> k.ereignis === 'durchfuehrung',
   },

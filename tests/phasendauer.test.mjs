@@ -65,6 +65,12 @@ test('Kann die Phase nichts abgeben, springt die längste ein', () => {
   assert.deepEqual(p.map(x => x.duration), [1, 5, 39]);
 });
 
+test('Reicht die Phase nicht für die ganze Dauer, springt die längste ein', () => {
+  const p = phaseEinfuegenNach(stunde(), 3, { id: 'neu' }, 5);
+  assert.deepEqual(p.map(x => x.id), ['a', 'b', 'c', 'd', 'neu']);
+  assert.deepEqual(p.map(x => x.duration), [5, 15, 15, 5, 5]);
+});
+
 test('Einfügen in eine leere Stunde', () => {
   const p = phaseEinfuegenNach([], 0, { id: 'neu', duration: 45 });
   assert.deepEqual(p, [{ id: 'neu', duration: 45 }]);

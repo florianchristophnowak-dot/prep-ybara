@@ -17,7 +17,9 @@
    ============================================================ */
 
 /* ============================================================
-   Schrift: Inter Variable, lokal mitgeliefert.
+   Schrift: Inter Variable für Fließtext und Formulare, Plus Jakarta Sans
+   Variable (OFL 1.1) für Überschriften, Etiketten und Karten. Beide lokal
+   mitgeliefert.
    Subsets latin + latin-ext, aus dem Paket geladen – kein CDN,
    keine Laufzeit-Anfrage nach außen.
    ============================================================ */
@@ -37,6 +39,27 @@
   font-weight: 100 900;
   font-display: swap;
   src: url('./assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/jakarta-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/jakarta-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
     U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -94,7 +117,16 @@
   --zettel-chip: rgba(255, 255, 255, 0.72);
   --rahmen-frei: color-mix(in srgb, var(--einband) 55%, transparent);
   --wortmarke: var(--einband);
-  --gruppe-mischung: 100%;
+  --heute-papier: #f6a9ad;
+  --papier-faser: #fffdf7;
+  --koernung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --koernung-einband: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --riss-1: polygon(0.0% 0.3px, 8.3% 2.0px, 16.7% 1.8px, 25.0% 0.6px, 33.3% 1.2px, 41.7% 1.1px, 50.0% 1.6px, 58.3% 1.9px, 66.7% 0.2px, 75.0% 0.1px, 83.3% 2.0px, 91.7% 1.0px, 100.0% 1.8px, calc(100% - 0.0px) 33%, calc(100% - 1.1px) 67%, 100.0% calc(100% - 1.7px), 91.7% calc(100% - 0.5px), 83.3% calc(100% - 2.3px), 75.0% calc(100% - 2.2px), 66.7% calc(100% - 0.1px), 58.3% calc(100% - 0.1px), 50.0% calc(100% - 1.3px), 41.7% calc(100% - 2.3px), 33.3% calc(100% - 0.9px), 25.0% calc(100% - 0.5px), 16.7% calc(100% - 1.0px), 8.3% calc(100% - 0.1px), 0.0% calc(100% - 0.5px), 1.1px 67%, 1.2px 33%);
+  --riss-2: polygon(0.0% 2.3px, 8.3% 2.3px, 16.7% 0.1px, 25.0% 0.2px, 33.3% 2.0px, 41.7% 1.8px, 50.0% 1.6px, 58.3% 0.7px, 66.7% 1.5px, 75.0% 1.5px, 83.3% 1.4px, 91.7% 0.4px, 100.0% 1.0px, calc(100% - 0.9px) 33%, calc(100% - 1.7px) 67%, 100.0% calc(100% - 2.4px), 91.7% calc(100% - 2.3px), 83.3% calc(100% - 1.3px), 75.0% calc(100% - 1.1px), 66.7% calc(100% - 0.6px), 58.3% calc(100% - 0.1px), 50.0% calc(100% - 0.1px), 41.7% calc(100% - 1.1px), 33.3% calc(100% - 0.8px), 25.0% calc(100% - 0.9px), 16.7% calc(100% - 2.1px), 8.3% calc(100% - 1.3px), 0.0% calc(100% - 1.3px), 0.6px 67%, 0.1px 33%);
+  --riss-3: polygon(0.0% 0.6px, 8.3% 1.3px, 16.7% 0.9px, 25.0% 1.4px, 33.3% 1.5px, 41.7% 0.2px, 50.0% 0.0px, 58.3% 2.0px, 66.7% 0.6px, 75.0% 0.6px, 83.3% 2.4px, 91.7% 1.1px, 100.0% 2.0px, calc(100% - 1.1px) 33%, calc(100% - 1.5px) 67%, 100.0% calc(100% - 0.4px), 91.7% calc(100% - 1.5px), 83.3% calc(100% - 2.1px), 75.0% calc(100% - 1.3px), 66.7% calc(100% - 1.8px), 58.3% calc(100% - 1.6px), 50.0% calc(100% - 0.2px), 41.7% calc(100% - 1.8px), 33.3% calc(100% - 1.4px), 25.0% calc(100% - 0.7px), 16.7% calc(100% - 0.1px), 8.3% calc(100% - 2.1px), 0.0% calc(100% - 1.1px), 1.7px 67%, 2.1px 33%);
+  --riss-breit: polygon(0.0% 0.7px, 4.5% 0.3px, 9.1% 1.1px, 13.6% 0.4px, 18.2% 0.2px, 22.7% 1.1px, 27.3% 2.6px, 31.8% 2.2px, 36.4% 2.1px, 40.9% 0.6px, 45.5% 1.5px, 50.0% 0.8px, 54.5% 0.5px, 59.1% 0.3px, 63.6% 0.6px, 68.2% 2.6px, 72.7% 2.3px, 77.3% 2.3px, 81.8% 2.2px, 86.4% 0.5px, 90.9% 0.9px, 95.5% 1.8px, 100.0% 2.0px, calc(100% - 2.4px) 33%, calc(100% - 2.5px) 67%, 100.0% calc(100% - 0.2px), 95.5% calc(100% - 1.7px), 90.9% calc(100% - 1.9px), 86.4% calc(100% - 1.4px), 81.8% calc(100% - 0.5px), 77.3% calc(100% - 1.3px), 72.7% calc(100% - 0.3px), 68.2% calc(100% - 2.6px), 63.6% calc(100% - 2.4px), 59.1% calc(100% - 1.5px), 54.5% calc(100% - 0.8px), 50.0% calc(100% - 2.5px), 45.5% calc(100% - 1.6px), 40.9% calc(100% - 2.5px), 36.4% calc(100% - 2.4px), 31.8% calc(100% - 1.4px), 27.3% calc(100% - 1.2px), 22.7% calc(100% - 1.7px), 18.2% calc(100% - 1.2px), 13.6% calc(100% - 0.5px), 9.1% calc(100% - 0.9px), 4.5% calc(100% - 2.3px), 0.0% calc(100% - 0.1px), 0.1px 67%, 1.8px 33%);
+  --kante-papier: polygon(100% 0, 38% 0.00%, 45% 0.59%, 30% 1.18%, 46% 1.76%, 46% 2.35%, 20% 2.94%, 25% 3.53%, 40% 4.12%, 100% 4.71%, 100% 5.29%, 38% 5.88%, 38% 6.47%, 62% 7.06%, 44% 7.65%, 24% 8.24%, 22% 8.82%, 14% 9.41%, 88% 10.00%, 74% 10.59%, 59% 11.18%, 79% 11.76%, 93% 12.35%, 100% 12.94%, 99% 13.53%, 83% 14.12%, 100% 14.71%, 93% 15.29%, 87% 15.88%, 17% 16.47%, 28% 17.06%, 28% 17.65%, 30% 18.24%, 16% 18.82%, 19% 19.41%, 8% 20.00%, 8% 20.59%, 8% 21.18%, 8% 21.76%, 8% 22.35%, 22% 22.94%, 32% 23.53%, 53% 24.12%, 48% 24.71%, 72% 25.29%, 92% 25.88%, 85% 26.47%, 100% 27.06%, 78% 27.65%, 92% 28.24%, 32% 28.82%, 21% 29.41%, 8% 30.00%, 8% 30.59%, 33% 31.18%, 32% 31.76%, 56% 32.35%, 28% 32.94%, 45% 33.53%, 65% 34.12%, 61% 34.71%, 79% 35.29%, 81% 35.88%, 71% 36.47%, 63% 37.06%, 70% 37.65%, 74% 38.24%, 70% 38.82%, 91% 39.41%, 70% 40.00%, 45% 40.59%, 26% 41.18%, 34% 41.76%, 36% 42.35%, 36% 42.94%, 19% 43.53%, 12% 44.12%, 73% 44.71%, 93% 45.29%, 51% 45.88%, 28% 46.47%, 11% 47.06%, 8% 47.65%, 44% 48.24%, 34% 48.82%, 23% 49.41%, 26% 50.00%, 8% 50.59%, 8% 51.18%, 33% 51.76%, 43% 52.35%, 46% 52.94%, 63% 53.53%, 55% 54.12%, 81% 54.71%, 59% 55.29%, 75% 55.88%, 72% 56.47%, 47% 57.06%, 44% 57.65%, 39% 58.24%, 48% 58.82%, 35% 59.41%, 51% 60.00%, 49% 60.59%, 43% 61.18%, 50% 61.76%, 28% 62.35%, 28% 62.94%, 48% 63.53%, 55% 64.12%, 64% 64.71%, 74% 65.29%, 61% 65.88%, 55% 66.47%, 72% 67.06%, 37% 67.65%, 27% 68.24%, 9% 68.82%, 8% 69.41%, 31% 70.00%, 29% 70.59%, 53% 71.18%, 38% 71.76%, 45% 72.35%, 32% 72.94%, 23% 73.53%, 41% 74.12%, 51% 74.71%, 56% 75.29%, 49% 75.88%, 48% 76.47%, 54% 77.06%, 37% 77.65%, 25% 78.24%, 83% 78.82%, 100% 79.41%, 75% 80.00%, 51% 80.59%, 61% 81.18%, 36% 81.76%, 15% 82.35%, 12% 82.94%, 8% 83.53%, 23% 84.12%, 25% 84.71%, 20% 85.29%, 8% 85.88%, 26% 86.47%, 62% 87.06%, 40% 87.65%, 53% 88.24%, 83% 88.82%, 89% 89.41%, 87% 90.00%, 79% 90.59%, 71% 91.18%, 78% 91.76%, 55% 92.35%, 56% 92.94%, 40% 93.53%, 54% 94.12%, 63% 94.71%, 45% 95.29%, 68% 95.88%, 63% 96.47%, 75% 97.06%, 53% 97.65%, 40% 98.24%, 42% 98.82%, 25% 99.41%, 25% 100.00%, 100% 100%);
+  --kante-faser: polygon(100% 0, 86% 0.00%, 54% 0.59%, 32% 1.18%, 43% 1.76%, 69% 2.35%, 100% 2.94%, 100% 3.53%, 100% 4.12%, 89% 4.71%, 95% 5.29%, 74% 5.88%, 80% 6.47%, 98% 7.06%, 100% 7.65%, 100% 8.24%, 100% 8.82%, 100% 9.41%, 100% 10.00%, 100% 10.59%, 57% 11.18%, 25% 11.76%, 26% 12.35%, 19% 12.94%, 48% 13.53%, 39% 14.12%, 25% 14.71%, 28% 15.29%, 40% 15.88%, 12% 16.47%, 8% 17.06%, 8% 17.65%, 39% 18.24%, 32% 18.82%, 59% 19.41%, 62% 20.00%, 50% 20.59%, 57% 21.18%, 77% 21.76%, 57% 22.35%, 27% 22.94%, 49% 23.53%, 46% 24.12%, 46% 24.71%, 52% 25.29%, 68% 25.88%, 84% 26.47%, 74% 27.06%, 96% 27.65%, 54% 28.24%, 63% 28.82%, 41% 29.41%, 36% 30.00%, 8% 30.59%, 8% 31.18%, 8% 31.76%, 33% 32.35%, 18% 32.94%, 16% 33.53%, 8% 34.12%, 37% 34.71%, 8% 35.29%, 27% 35.88%, 26% 36.47%, 43% 37.06%, 41% 37.65%, 22% 38.24%, 8% 38.82%, 8% 39.41%, 54% 40.00%, 53% 40.59%, 21% 41.18%, 8% 41.76%, 41% 42.35%, 23% 42.94%, 8% 43.53%, 33% 44.12%, 8% 44.71%, 18% 45.29%, 38% 45.88%, 42% 46.47%, 65% 47.06%, 44% 47.65%, 21% 48.24%, 22% 48.82%, 43% 49.41%, 22% 50.00%, 48% 50.59%, 40% 51.18%, 19% 51.76%, 8% 52.35%, 8% 52.94%, 40% 53.53%, 44% 54.12%, 51% 54.71%, 95% 55.29%, 100% 55.88%, 100% 56.47%, 71% 57.06%, 71% 57.65%, 99% 58.24%, 100% 58.82%, 89% 59.41%, 100% 60.00%, 100% 60.59%, 100% 61.18%, 85% 61.76%, 55% 62.35%, 37% 62.94%, 10% 63.53%, 8% 64.12%, 8% 64.71%, 8% 65.29%, 8% 65.88%, 34% 66.47%, 95% 67.06%, 96% 67.65%, 71% 68.24%, 58% 68.82%, 28% 69.41%, 49% 70.00%, 48% 70.59%, 48% 71.18%, 37% 71.76%, 66% 72.35%, 63% 72.94%, 32% 73.53%, 53% 74.12%, 44% 74.71%, 10% 75.29%, 8% 75.88%, 27% 76.47%, 25% 77.06%, 93% 77.65%, 98% 78.24%, 81% 78.82%, 100% 79.41%, 93% 80.00%, 71% 80.59%, 99% 81.18%, 100% 81.76%, 100% 82.35%, 81% 82.94%, 94% 83.53%, 100% 84.12%, 100% 84.71%, 100% 85.29%, 100% 85.88%, 81% 86.47%, 56% 87.06%, 25% 87.65%, 12% 88.24%, 8% 88.82%, 23% 89.41%, 8% 90.00%, 18% 90.59%, 8% 91.18%, 29% 91.76%, 59% 92.35%, 36% 92.94%, 27% 93.53%, 8% 94.12%, 8% 94.71%, 8% 95.29%, 21% 95.88%, 8% 96.47%, 19% 97.06%, 8% 97.65%, 11% 98.24%, 19% 98.82%, 15% 99.41%, 8% 100.00%, 100% 100%);
 
   /* Export-Marken */
   --export-word: #2b5797;
@@ -141,6 +173,7 @@
   --transition-slow: 260ms ease;
 
   /* Typografie – eine Skala statt verstreuter Einzelwerte */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --fs-2xs: 10px;
   --fs-xs: 11px;
@@ -229,7 +262,9 @@
     --zettel-chip: rgba(0, 0, 0, 0.30);
     --rahmen-frei: var(--border-strong);
     --wortmarke: var(--zettel-text);
-    --gruppe-mischung: 70%;
+    --heute-papier: #7a3a41;
+    --papier-faser: #3a3d49;
+    --koernung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
 }
 
@@ -304,7 +339,9 @@
     --zettel-chip: rgba(0, 0, 0, 0.30);
     --rahmen-frei: var(--border-strong);
     --wortmarke: var(--zettel-text);
-    --gruppe-mischung: 70%;
+    --heute-papier: #7a3a41;
+    --papier-faser: #3a3d49;
+    --koernung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   }
 }
@@ -2888,8 +2925,8 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
    Zettelkasten – die Gestaltung der Fassung 1.2
 
    Diese Schicht steht bewusst am Ende: Sie legt das neue Erscheinungsbild
-   über die bestehenden Bausteine, ohne deren Aufbau zu ändern. Farben
-   kommen ausschliesslich aus den Token oben.
+   über die bestehenden Bausteine, ohne deren Aufbau zu ändern. Farben,
+   Körnung und Risskanten kommen ausschliesslich aus den Token oben.
    ============================================================ */
 
 /* ---------- Gerüst: Einband links, Papier rechts ---------- */
@@ -2901,127 +2938,181 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   display: flex;
   flex-direction: column;
   position: relative;
+  background: var(--koernung), var(--bg);
 }
-/* Die gerissene Kante: Das Papier liegt über dem Einband. */
-.appMain::before {
+/* Die gerissene Kante: Das Papier liegt über dem Einband. Dahinter
+   schaut eine zweite, hellere Lage hervor – die Fasern des Risses. */
+.appMain::before,
+.appMain::after {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -5px;
-  width: 6px;
-  background: var(--bg);
-  clip-path: polygon(0 0, 20% 0.00%, 97% 0.71%, 23% 1.43%, 63% 2.14%, 28% 2.86%, 59% 3.57%, 4% 4.29%, 98% 5.00%, 43% 5.71%, 83% 6.43%, 1% 7.14%, 58% 7.86%, 46% 8.57%, 75% 9.29%, 23% 10.00%, 77% 10.71%, 21% 11.43%, 100% 12.14%, 38% 12.86%, 69% 13.57%, 77% 14.29%, 73% 15.00%, 17% 15.71%, 21% 16.43%, 41% 17.14%, 99% 17.86%, 3% 18.57%, 90% 19.29%, 4% 20.00%, 98% 20.71%, 5% 21.43%, 80% 22.14%, 8% 22.86%, 75% 23.57%, 33% 24.29%, 42% 25.00%, 10% 25.71%, 99% 26.43%, 14% 27.14%, 64% 27.86%, 38% 28.57%, 60% 29.29%, 10% 30.00%, 90% 30.71%, 9% 31.43%, 81% 32.14%, 27% 32.86%, 75% 33.57%, 22% 34.29%, 94% 35.00%, 7% 35.71%, 92% 36.43%, 9% 37.14%, 97% 37.86%, 43% 38.57%, 82% 39.29%, 96% 40.00%, 66% 40.71%, 12% 41.43%, 82% 42.14%, 8% 42.86%, 58% 43.57%, 25% 44.29%, 83% 45.00%, 41% 45.71%, 56% 46.43%, 18% 47.14%, 72% 47.86%, 6% 48.57%, 95% 49.29%, 30% 50.00%, 81% 50.71%, 91% 51.43%, 87% 52.14%, 1% 52.86%, 77% 53.57%, 14% 54.29%, 58% 55.00%, 33% 55.71%, 88% 56.43%, 36% 57.14%, 71% 57.86%, 41% 58.57%, 74% 59.29%, 39% 60.00%, 83% 60.71%, 26% 61.43%, 59% 62.14%, 45% 62.86%, 88% 63.57%, 33% 64.29%, 75% 65.00%, 4% 65.71%, 56% 66.43%, 22% 67.14%, 86% 67.86%, 28% 68.57%, 30% 69.29%, 31% 70.00%, 63% 70.71%, 30% 71.43%, 95% 72.14%, 30% 72.86%, 74% 73.57%, 41% 74.29%, 72% 75.00%, 14% 75.71%, 77% 76.43%, 38% 77.14%, 98% 77.86%, 8% 78.57%, 67% 79.29%, 19% 80.00%, 77% 80.71%, 38% 81.43%, 3% 82.14%, 71% 82.86%, 81% 83.57%, 14% 84.29%, 83% 85.00%, 11% 85.71%, 57% 86.43%, 20% 87.14%, 84% 87.86%, 43% 88.57%, 64% 89.29%, 47% 90.00%, 87% 90.71%, 12% 91.43%, 86% 92.14%, 28% 92.86%, 73% 93.57%, 93% 94.29%, 88% 95.00%, 20% 95.71%, 96% 96.43%, 26% 97.14%, 91% 97.86%, 21% 98.57%, 64% 99.29%, 37% 100.00%, 0 100%);
   pointer-events: none;
   z-index: 2;
 }
-.app--hilfefenster .appMain::before { display: none; }
-.content { flex: 1; min-height: 0; overflow: auto; padding: 14px 32px 28px 36px; }
+.appMain::before { left: -15px; width: 16px; background: var(--papier-faser); clip-path: var(--kante-faser); }
+.appMain::after  { left: -11px; width: 12px; background: var(--bg); clip-path: var(--kante-papier); }
+.app--hilfefenster .appMain::before,
+.app--hilfefenster .appMain::after { display: none; }
+.content { flex: 1; min-height: 0; overflow: auto; padding: 8px 32px 32px 38px; }
+
+/* ---------- Papierstücke ----------
+   Alles, was wie ein aufgeklebter Zettel aussieht, teilt sich diese
+   Bauweise: Die Fläche zeichnet ein Pseudoelement mit gerissenem Umriss,
+   der Schatten kommt als drop-shadow vom Element selbst – ein box-shadow
+   würde der Risskante nicht folgen. Farbe über --papier, Umriss über
+   --riss. */
+.sidebar .navItem,
+.sidebarName,
+.zettelEtikett,
+.wochenTitel,
+.weeknav,
+.topbar .btn,
+.wochenAktionen .btn,
+.wochenKarte .cellHeader {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 1px rgba(40, 28, 8, 0.20)) drop-shadow(0 3px 5px rgba(40, 28, 8, 0.10));
+}
+.sidebar .navItem::before,
+.sidebarName::before,
+.zettelEtikett::before,
+.wochenTitel::before,
+.weeknav::before,
+.topbar .btn::before,
+.wochenAktionen .btn::before,
+.wochenKarte .cellHeader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--koernung), var(--papier, var(--zettel));
+  clip-path: var(--riss, var(--riss-1));
+}
 
 /* ---------- Seitenleiste als Einband ---------- */
 .sidebar {
-  width: 248px;
-  background: var(--einband);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.08));
+  width: 250px;
+  background:
+    var(--koernung-einband),
+    linear-gradient(90deg, transparent 86%, rgba(0, 0, 0, 0.22)),
+    radial-gradient(120% 55% at 10% 0%, rgba(255, 255, 255, 0.11), transparent 62%),
+    radial-gradient(100% 50% at 75% 100%, rgba(0, 0, 0, 0.24), transparent 70%),
+    var(--einband);
   border-right: none;
   color: var(--einband-text);
-  padding: 22px 0 14px;
+  padding: 24px 0 16px;
   gap: 4px;
+  font-family: var(--font-display);
 }
 .sidebarMarke {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 16px 18px 18px;
+  gap: 14px;
+  padding: 0 18px 24px 20px;
 }
 .sidebarMarke .logoBtn { flex-shrink: 0; }
+/* Die Bildmarke als Aufkleber: weisser Rand, leicht schräg. */
 .sidebarMarke .logo {
-  width: 78px;
-  height: 78px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  width: 92px;
+  height: 92px;
+  border-radius: var(--radius-dot);
+  box-shadow: 0 0 0 4px var(--papier-faser), 0 6px 12px rgba(0, 0, 0, 0.42);
+  transform: rotate(-5deg);
 }
-.sidebarWortmarke { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.sidebarMarke .logoBtn:hover .logo { transform: rotate(-2deg) scale(1.04); }
+.sidebarWortmarke { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .sidebarName {
-  background: var(--zettel);
+  --riss: var(--riss-3);
   color: var(--wortmarke);
-  font-size: 23px;
-  font-weight: var(--fw-bold);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  padding: 5px 8px 6px;
-  box-shadow: var(--zettel-schatten);
-  transform: rotate(-2deg);
-  max-width: 8.2ch;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  padding: 7px 10px 9px;
+  transform: rotate(-3deg);
+  max-width: 7.4ch;
 }
-.sidebarFassung { font-size: var(--fs-sm); color: var(--einband-text); opacity: 0.8; padding-left: 4px; }
+.sidebarFassung { font-size: var(--fs-md); color: var(--einband-text); opacity: 0.85; padding-left: 14px; }
 
-.sidebar .navGroup { gap: 9px; padding: 0 14px 0 18px; }
+.sidebar .navGroup { gap: 11px; padding: 0 16px 0 20px; }
 .sidebar .navItem {
   align-self: flex-start;
-  background: var(--zettel);
   color: var(--zettel-text);
-  border: none;
-  border-radius: 1px;
-  padding: 8px 14px 8px 12px;
-  font-size: 15px;
-  font-weight: 600;
-  box-shadow: var(--zettel-schatten);
-  transition: transform var(--transition-fast), background var(--transition-fast);
+  padding: 9px 17px 9px 13px;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: transform var(--transition-fast);
 }
-.sidebar .navItem:nth-child(3n+1) { transform: rotate(-0.6deg); }
-.sidebar .navItem:nth-child(3n+2) { transform: rotate(0.5deg); }
-.sidebar .navItem:hover { background: var(--zettel); color: var(--zettel-text); transform: translateX(3px) rotate(0deg); }
-.sidebar .navItem svg { color: var(--primary); }
+.sidebar .navItem svg { width: 20px; height: 20px; color: var(--zettel-text); }
+.sidebar .navItem:nth-child(3n+1) { --riss: var(--riss-1); transform: rotate(-0.7deg); }
+.sidebar .navItem:nth-child(3n+2) { --riss: var(--riss-2); transform: rotate(0.6deg); }
+.sidebar .navItem:nth-child(3n)   { --riss: var(--riss-3); }
+.sidebar .navItem:hover { background: transparent; color: var(--zettel-text); transform: translateX(4px) rotate(0deg); }
 .sidebar .navItem.is-active {
-  position: relative;
+  --papier: var(--marker-gelb);
+  --riss: var(--riss-breit);
   align-self: stretch;
-  margin-left: -18px;
-  padding-left: 30px;
-  background: var(--marker-gelb);
+  margin-left: -20px;
+  margin-right: 6px;
+  padding-left: 33px;
+  background: transparent;
   color: #1f2440;
-  font-weight: var(--fw-bold);
-  border-left: none;
-  transform: rotate(-0.8deg);
+  font-weight: 800;
+  transform: rotate(-1.2deg);
 }
 .sidebar .navItem.is-active svg { color: #1f2440; }
 /* Klebestreifen am aktiven Eintrag */
 .sidebar .navItem.is-active::after {
   content: "";
   position: absolute;
-  right: -6px;
-  top: -5px;
-  width: 64px;
-  height: 18px;
-  background: var(--klebeband);
-  transform: rotate(-6deg);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  right: -12px;
+  top: -4px;
+  width: 78px;
+  height: 20px;
+  background: var(--koernung), var(--klebeband);
+  transform: rotate(-7deg);
+  clip-path: polygon(3% 0, 97% 0, 100% 30%, 97% 55%, 100% 100%, 3% 100%, 0 70%, 3% 40%);
 }
 .sidebar .navGroup--fuss {
   margin-top: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  padding-top: 14px;
-  gap: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.20);
+  margin-left: 20px;
+  margin-right: 18px;
+  padding: 16px 0 0;
+  gap: 9px;
 }
-.sidebar .navGroup--fuss .navItem { font-size: var(--fs-md); padding: 6px 12px 6px 10px; }
+.sidebar .navGroup--fuss .navItem { font-size: var(--fs-base); padding: 6px 13px 6px 10px; gap: 8px; }
+.sidebar .navGroup--fuss .navItem svg { width: 17px; height: 17px; }
 .sidebarImpressum {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 14px 18px 0;
-  font-size: var(--fs-xs);
+  padding: 16px 20px 0;
+  font-size: var(--fs-sm);
   color: var(--einband-text);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 @media (max-width: 900px) {
-  .sidebar { width: 68px; padding-top: 14px; }
-  .sidebarMarke { padding: 0 0 12px; justify-content: center; }
-  .sidebarMarke .logo { width: 44px; height: 44px; }
+  .sidebar { width: 72px; padding-top: 14px; }
+  .sidebarMarke { padding: 0 0 14px; justify-content: center; }
+  .sidebarMarke .logo { width: 46px; height: 46px; box-shadow: 0 0 0 2px var(--papier-faser), 0 3px 6px rgba(0, 0, 0, 0.4); }
   .sidebarWortmarke, .sidebarImpressum { display: none; }
-  .sidebar .navGroup { padding: 0 10px; align-items: center; }
+  .sidebar .navGroup { padding: 0 10px; align-items: center; gap: 9px; }
+  .sidebar .navGroup--fuss { margin-left: 10px; margin-right: 10px; padding: 12px 0 0; }
   .sidebar .navItem,
-  .sidebar .navItem.is-active { align-self: center; margin-left: 0; padding: 9px; justify-content: center; }
+  .sidebar .navItem.is-active,
+  .sidebar .navGroup--fuss .navItem { align-self: center; margin-left: 0; margin-right: 0; padding: 9px; justify-content: center; }
   .sidebar .navItem.is-active::after { display: none; }
+  .content { padding: 10px 18px 24px 22px; }
 }
 
 /* ---------- Kopfzeile: liegt auf dem Papier, nicht darüber ---------- */
@@ -3030,25 +3121,67 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   background: transparent;
   border-bottom: none;
   box-shadow: none;
-  padding: 18px 32px 4px 36px;
+  padding: 20px 32px 6px 38px;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 10px 14px;
 }
 .app--hilfefenster .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; }
-.topbar .right { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.topbar .right { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: 10px; }
+/* In der Wochenansicht steht die Wochenleiste frei in der Mitte. */
+.topbar--woche .right { flex: 1; }
+.topbar--woche .weeknav { margin: 0 auto; }
 .topbar .btn,
-.topbar .btn:hover {
-  background: var(--zettel);
+.topbar .btn:hover,
+.wochenAktionen .btn,
+.wochenAktionen .btn:hover {
+  background: transparent;
   color: var(--zettel-text);
-  border-color: transparent;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  padding: 8px 12px;
 }
-.topbar .weeknav .input {
-  background: var(--zettel);
-  border-color: transparent;
-  box-shadow: var(--zettel-schatten);
-  font-weight: var(--fw-bold);
-  width: 172px;
+.wochenAktionen .btn, .wochenAktionen .btn:hover { font-size: var(--fs-base); }
+.topbar .btn:nth-of-type(2n), .wochenAktionen .btn:nth-of-type(2n) { --riss: var(--riss-2); }
+.topbar .btn:nth-of-type(3n), .wochenAktionen .btn:nth-of-type(3n) { --riss: var(--riss-3); }
+.topbar .btn svg, .wochenAktionen .btn svg { width: 16px; height: 16px; color: var(--zettel-text); }
+
+/* Wochenleiste: ein Streifen mit Pfeilen und lesbarer Woche */
+.weeknav {
+  --riss: var(--riss-breit);
+  display: inline-flex;
+  align-items: center;
+  color: var(--zettel-text);
+  font-family: var(--font-display);
 }
+.weeknavPfeil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 9px 10px;
+  cursor: pointer;
+  color: var(--zettel-text);
+  transition: transform var(--transition-fast);
+}
+.weeknavPfeil svg { width: 20px; height: 20px; }
+.weeknavPfeil:first-child:hover { transform: translateX(-2px); }
+.weeknavPfeil:last-child:hover { transform: translateX(2px); }
+.weeknavDatum { position: relative; display: inline-flex; align-items: center; padding: 6px 6px; cursor: pointer; }
+.weeknavText { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.topbar .weeknavInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.weeknavInput::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.weeknavDatum:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- Schaltflächen als Etiketten ---------- */
 .btn {
@@ -3058,29 +3191,47 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   font-weight: 600;
 }
 .btn:hover { background: var(--zettel); border-color: transparent; transform: translateY(-1px); }
-.btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+.btn:active { transform: translateY(0); }
 .btn svg { color: var(--primary); }
 .btn.primary svg, .btn.danger svg, .btn.success svg, .btn.exec svg { color: currentColor; }
 .btn.iconBtn-word,
-.btn.iconBtn-word:hover { background: var(--marker-blau); border-color: transparent; color: var(--zettel-text); box-shadow: var(--zettel-schatten); }
+.btn.iconBtn-word:hover { --papier: var(--marker-blau); background: var(--marker-blau); border-color: transparent; color: var(--zettel-text); box-shadow: var(--zettel-schatten); }
 .btn.iconBtn-word svg { color: var(--export-word); }
 .btn.iconBtn-pdf,
-.btn.iconBtn-pdf:hover { background: var(--marker-rosa); border-color: transparent; color: var(--zettel-text); box-shadow: var(--zettel-schatten); }
+.btn.iconBtn-pdf:hover { --papier: var(--marker-rosa); background: var(--marker-rosa); border-color: transparent; color: var(--zettel-text); box-shadow: var(--zettel-schatten); }
 .btn.iconBtn-pdf svg { color: var(--export-pdf); }
-.btn.btnVorlage, .btn.btnVorlage:hover { background: var(--marker-lila); }
+.btn.btnVorlage { --papier: var(--marker-lila); }
 .btn.btnTodos svg { color: var(--stempel); }
+.wochenAktionen .btn,
+.wochenAktionen .btn:hover,
+.topbar .btn,
+.topbar .btn:hover { background: transparent; box-shadow: none; }
+/* Ein Klebestreifen hält das Vorlagen-Etikett. */
+.wochenAktionen .btn.btnVorlage::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 70px;
+  height: 16px;
+  background: var(--koernung), var(--klebeband);
+  transform: translateX(-50%) rotate(-1.5deg);
+  clip-path: polygon(3% 0, 97% 0, 100% 30%, 97% 55%, 100% 100%, 3% 100%, 0 70%, 3% 40%);
+  pointer-events: none;
+}
 .btn .zaehler {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 6px;
-  border-radius: 3px;
+  margin-left: 2px;
+  border-radius: 4px;
   background: var(--stempel);
   color: #fff;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  font-weight: 800;
 }
 
 /* ---------- Karten: Papierbögen ---------- */
@@ -3094,40 +3245,45 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 .card.wochenKarte,
 .card.wochenKarte:hover { background: transparent; border: none; box-shadow: none; padding: 0; }
 
-.wochenKopf { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.wochenKopfzeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; margin-bottom: 22px; }
+.wochenKopf { flex: 1 1 280px; min-width: 0; max-width: 620px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.wochenKopf .muted.small { font-size: var(--fs-base); line-height: 1.4; color: var(--text); font-family: var(--font-display); }
+.wochenAktionen { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 10px; margin-left: auto; padding-top: 10px; }
 .zettelEtikett {
+  --riss: var(--riss-2);
   display: inline-block;
-  background: var(--zettel);
   color: var(--zettel-text);
-  box-shadow: var(--zettel-schatten);
-  padding: 4px 12px;
-  font-size: var(--fs-md);
+  padding: 6px 14px;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  transform: rotate(-1deg);
+  white-space: nowrap;
+  transform: rotate(-1.2deg);
 }
 .wochenTitel {
-  margin: 2px 0 4px;
+  --riss: var(--riss-breit);
+  margin: 0;
   display: inline-block;
-  background: var(--zettel);
-  box-shadow: var(--zettel-schatten);
-  padding: 2px 14px 6px;
-  font-size: 42px;
-  line-height: 1.1;
+  padding: 0 16px 7px 12px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.12;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   color: var(--text);
-  transform: rotate(-0.5deg);
+  transform: rotate(-0.6deg);
 }
 .stundenProTag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1.5px solid var(--rahmen-frei);
+  border: 2px solid var(--rahmen-frei);
   border-radius: var(--radius-full);
-  padding: 3px 4px 3px 14px;
-  font-size: var(--fs-md);
+  padding: 3px 4px 3px 16px;
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
@@ -3138,116 +3294,132 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   border: none;
   border-radius: var(--radius-full);
   background: var(--bg-subtle);
+  box-shadow: none;
   text-align: center;
-  font-weight: var(--fw-bold);
+  font-weight: 800;
 }
 
 /* ---------- Wochenraster ---------- */
 .wochenKarte .grid {
-  grid-template-columns: 84px repeat(5, minmax(0, 1fr));
+  grid-template-columns: 92px repeat(5, minmax(0, 1fr));
   column-gap: 18px;
-  row-gap: 5px;
+  row-gap: 4px;
 }
-.cellHeader,
 .wochenKarte .cellHeader {
-  position: relative;
-  background: var(--zettel);
-  border: none;
-  border-radius: 1px;
-  box-shadow: var(--zettel-schatten);
+  --riss: var(--riss-breit);
   color: var(--zettel-text);
-  padding: 10px 14px;
+  border-radius: 0;
+  padding: 9px 14px 10px;
   text-align: left;
   overflow: visible;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
   container: tageskopf / inline-size;
 }
-.tagKopf { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tagZahl { font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.wochenKarte .cellHeader:nth-child(2n) { transform: rotate(0.35deg); }
+.wochenKarte .cellHeader:nth-child(2n+1) { transform: rotate(-0.3deg); }
+.tagKopf { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.tagZahl { font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .tagName { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.tagWochentag { font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tagMonat { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
-/* Schmale Spalten: Zahl über dem Namen, damit der Wochentag lesbar bleibt. */
-@container tageskopf (max-width: 170px) {
-  .tagKopf { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .tagZahl { font-size: 26px; }
-  .tagWochentag { font-size: var(--fs-md); }
-}
-.cellHeader.is-today { background: color-mix(in srgb, var(--stempel) 34%, var(--zettel)); }
-.cellHeader.is-today .tagMonat { color: var(--zettel-text); }
+.tagWochentag { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tagMonat { font-size: var(--fs-md); color: var(--text-secondary); white-space: nowrap; }
+.wochenKarte .cellHeader.is-today { --papier: var(--heute-papier); }
+.wochenKarte .cellHeader.is-today .tagMonat { color: var(--zettel-text); }
+.wochenKarte .cellHeader.dayOffHeader { --papier: var(--warning-soft); }
+/* Der Stempel sitzt schräg an der Ecke; ist Platz, rückt er ins Feld. */
 .heuteStempel {
   position: absolute;
-  right: -6px;
-  top: -11px;
-  transform: rotate(-9deg);
+  right: -8px;
+  top: -12px;
+  transform: rotate(-8deg);
   border: 2px solid var(--stempel);
   color: var(--stempel);
   border-radius: 3px;
-  padding: 0 6px;
-  font-size: var(--fs-sm);
+  padding: 0 7px 1px;
+  font-size: var(--fs-md);
   font-weight: 800;
-  letter-spacing: 0.02em;
+  font-style: italic;
   background: var(--zettel);
 }
-.cellHeader.dayOffHeader { background: var(--warning-soft); box-shadow: inset 0 0 0 1px var(--warning), var(--zettel-schatten); }
+@container tageskopf (min-width: 215px) {
+  .heuteStempel { right: 12px; top: 50%; transform: translateY(-50%) rotate(-8deg); background: transparent; font-size: var(--fs-lg); }
+}
+/* Schmale Spalten: Zahl über dem Namen, damit der Wochentag lesbar bleibt. */
+@container tageskopf (max-width: 118px) {
+  .tagKopf { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .tagZahl { font-size: 28px; }
+  .tagWochentag { font-size: var(--fs-base); }
+  .tagMonat { font-size: var(--fs-sm); }
+}
 
-.slotLabel,
 .wochenKarte .slotLabel {
   background: transparent;
   border: none;
-  border-top: 1px solid var(--border);
+  border-top: 1.5px solid var(--border-strong);
   border-radius: 0;
-  padding: 10px 0 0;
+  padding: 9px 0 0;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   color: var(--text);
+  font-family: var(--font-display);
+  /* Die Linie läuft ein Stück unter die erste Spalte, wie mit dem Lineal gezogen. */
+  margin-right: -12px;
 }
-.slotNummer { font-size: 26px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
-.slotWort { font-size: var(--fs-xs); color: var(--muted); margin-top: 3px; }
+.slotNummer { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+.slotWort { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 3px; }
 
 /* Stundenkarten: farbige Karteikarten mit Klebestreifen */
 .lessonCell {
   border: none;
-  border-radius: 3px;
-  background: var(--card);
+  border-radius: 4px;
+  background: var(--koernung), var(--card);
   box-shadow: var(--zettel-schatten);
   padding: 13px 14px 12px;
-  min-height: 86px;
+  min-height: 80px;
   gap: 6px;
   color: var(--zettel-text);
   justify-content: flex-start;
+  font-family: var(--font-display);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
-.lessonCell.hasGroupColor { background: color-mix(in srgb, var(--gruppe) var(--gruppe-mischung), var(--card)); }
+.lessonCell.hasGroupColor {
+  background:
+    var(--koernung),
+    linear-gradient(140deg,
+      color-mix(in srgb, var(--gruppe) 80%, white) 0%,
+      var(--gruppe) 48%,
+      color-mix(in oklab, var(--gruppe) 93%, var(--gruppe-tinte)) 100%);
+}
 .lessonCell--belegt::before {
   content: "";
   position: absolute;
-  top: -7px;
+  top: -8px;
   left: 50%;
-  width: 72px;
-  height: 16px;
-  background: var(--klebeband);
+  width: 78px;
+  height: 17px;
+  background: var(--koernung), var(--klebeband);
   transform: translateX(-50%) rotate(-2deg);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+  clip-path: polygon(3% 0, 97% 0, 100% 30%, 97% 55%, 100% 100%, 3% 100%, 0 70%, 3% 40%);
   pointer-events: none;
 }
-.lessonCell--belegt:nth-of-type(2n)::before { transform: translateX(-46%) rotate(1.5deg); }
+.lessonCell--belegt:nth-of-type(2n)::before { transform: translateX(-42%) rotate(1.6deg); }
+.lessonCell--belegt:nth-of-type(3n)::before { transform: translateX(-58%) rotate(-0.8deg); }
 .lessonCell:hover {
   border-color: transparent;
-  box-shadow: 0 2px 3px rgba(70, 52, 20, 0.14), 0 8px 18px rgba(70, 52, 20, 0.14);
-  transform: translateY(-2px);
+  box-shadow: 0 2px 3px rgba(40, 28, 8, 0.16), 0 10px 20px rgba(40, 28, 8, 0.16);
+  transform: translateY(-2px) rotate(-0.4deg);
 }
 .zettelRaster {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 60%;
-  height: 75%;
-  background-image: radial-gradient(var(--raster-punkt) 1.1px, transparent 1.7px);
-  background-size: 6px 6px;
-  -webkit-mask-image: linear-gradient(to top left, #000 5%, transparent 75%);
-  mask-image: linear-gradient(to top left, #000 5%, transparent 75%);
+  width: 62%;
+  height: 80%;
+  background-image: radial-gradient(color-mix(in srgb, var(--gruppe-tinte, var(--text)) 22%, transparent) 1px, transparent 1.6px);
+  background-size: 5px 5px;
+  -webkit-mask-image: linear-gradient(to top left, #000 0%, transparent 72%);
+  mask-image: linear-gradient(to top left, #000 0%, transparent 72%);
   border-bottom-right-radius: inherit;
   pointer-events: none;
 }
@@ -3258,12 +3430,12 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   max-width: 100%;
   font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: color-mix(in oklab, var(--gruppe, var(--primary)) 32%, var(--zettel-text));
+  color: var(--gruppe-tinte, var(--primary));
 }
 .lessonCell.hasGroupColor .title,
 .lessonCell.hasGroupColor .sub { padding-left: 0; }
@@ -3275,9 +3447,9 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   overflow: hidden;
   text-overflow: ellipsis;
   background: var(--zettel-chip);
-  color: var(--zettel-text);
-  border-radius: 3px;
-  padding: 1px 7px;
+  color: var(--gruppe-tinte, var(--zettel-text));
+  border-radius: 4px;
+  padding: 1px 7px 2px;
   font-size: var(--fs-md);
   font-weight: 700;
 }
@@ -3285,9 +3457,10 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
    ab --thema-zeilen wird gekürzt, der volle Text steht im Tooltip. */
 .zettelThema {
   position: relative;
-  font-size: 15px;
-  line-height: 1.3;
-  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   hyphens: auto;
   display: -webkit-box;
@@ -3296,19 +3469,19 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   line-clamp: var(--thema-zeilen, 4);
   overflow: hidden;
 }
-.zettelOhneThema { position: relative; font-size: var(--fs-md); color: var(--muted); font-style: italic; }
-.lessonCell .zettelSequenz { position: relative; }
+.zettelOhneThema { position: relative; font-size: var(--fs-base); opacity: 0.7; font-style: italic; }
+.lessonCell .zettelSequenz { position: relative; font-family: var(--font-sans); }
 .zettelLeer {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   height: 100%;
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text);
 }
-.zettelLeer svg { color: var(--text-secondary); }
+.zettelLeer svg { color: var(--text); }
 .lessonCell--frei {
   background: transparent;
   box-shadow: none;
@@ -3316,9 +3489,10 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   justify-content: center;
 }
 .lessonCell--frei:hover {
-  background: color-mix(in srgb, var(--zettel) 70%, transparent);
-  border-color: var(--einband);
+  background: color-mix(in srgb, var(--zettel) 75%, transparent);
+  border-color: var(--primary);
   box-shadow: none;
+  transform: none;
 }
 .lessonCell--leer { border-style: dashed; }
 .lessonCell.dayOffCell { opacity: 0.72; }
@@ -3326,6 +3500,15 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 .groupColorChip--corner { top: auto; bottom: 8px; left: 8px; }
 .cellTools { background: var(--card); border-radius: 3px; box-shadow: var(--shadow-sm); padding: 2px; top: 6px; right: 6px; z-index: 1; }
 
+@media (max-width: 900px) {
+  .wochenKarte .grid { grid-template-columns: 58px repeat(5, minmax(0, 1fr)); column-gap: 12px; }
+  .lessonCell { padding: 13px 11px 11px; }
+  .zettelThema { font-size: 15px; }
+  .slotNummer { font-size: 26px; }
+  .slotWort { font-size: var(--fs-xs); }
+  .topbar, .app .topbar { padding: 16px 18px 4px 22px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lessonCell:hover, .btn:hover, .sidebar .navItem:hover { transform: none; }
+  .lessonCell:hover, .btn:hover, .sidebar .navItem:hover, .weeknavPfeil:hover { transform: none; }
 }

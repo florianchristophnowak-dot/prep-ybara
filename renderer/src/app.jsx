@@ -375,6 +375,26 @@ function textColor(hex, dark = isDarkMode()){
   return dark ? withLightness(hex, 0.80) : hex;
 }
 
+/* Stundenkarten im Wochenraster: Die gespeicherten Pastelltöne sind als
+   dünne Tönung gedacht. Als vollflächige Karteikarte wären sie zu blass –
+   deshalb derselbe Farbton, etwas satter und eine Spur dunkler. Grau
+   bleibt grau. Im Dunkeln eine tiefe Fläche im selben Ton. */
+function kartenFarbe(hex, dark = isDarkMode()){
+  const c = hexToLch(hex);
+  if (!c) return '';
+  const bunt = c.C >= 0.02;
+  if (dark) return lchToHex(0.42, bunt ? Math.min(c.C * 1.25, 0.10) : c.C, c.H);
+  const L = Math.max(0.82, Math.min(0.92, c.L - 0.035));
+  return lchToHex(L, bunt ? Math.min(Math.max(c.C * 1.3, 0.08), 0.12) : c.C, c.H);
+}
+/* Die Tinte dazu: derselbe Ton, tief genug für kleine Versalien. */
+function kartenTinte(hex, dark = isDarkMode()){
+  const c = hexToLch(hex);
+  if (!c) return '';
+  const bunt = c.C >= 0.02;
+  return lchToHex(dark ? 0.88 : 0.36, bunt ? Math.min(c.C * 1.5, dark ? 0.09 : 0.13) : c.C, c.H);
+}
+
 /* Sequenzen: kräftige Farben, sie tragen Linien und Schrift. */
 const SEQ_COLORS = [
   '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#d97706',
@@ -1191,6 +1211,25 @@ function formatWeekLabel(weekStartISO){
   const start = fromISODate(weekStartISO);
   const end = addDays(start, 4);
   return `${formatDateDE(toISODate(start))} – ${formatDateDE(toISODate(end))} (${weekNumberISO(start)})`;
+}
+/* Nur die Nummer der Kalenderwoche. */
+function kalenderwoche(weekStartISO){
+  return weekNumberISO(fromISODate(weekStartISO)).replace(/^KW (\d+).*$/, '$1');
+}
+/* Kurzform für die Wochenleiste: „KW 52 · 21.–25.12.2026“. Liegt die
+   Woche über einer Monats- oder Jahresgrenze, steht der Monat an beiden
+   Enden. */
+function formatWeekKurz(weekStartISO){
+  const start = fromISODate(weekStartISO);
+  const end = addDays(start, 4);
+  const zz = (n) => String(n).padStart(2, '0');
+  const bis = `${end.getDate()}.${zz(end.getMonth() + 1)}.${end.getFullYear()}`;
+  const von = start.getMonth() === end.getMonth()
+    ? `${start.getDate()}.`
+    : (start.getFullYear() === end.getFullYear()
+      ? `${start.getDate()}.${zz(start.getMonth() + 1)}.`
+      : `${start.getDate()}.${zz(start.getMonth() + 1)}.${start.getFullYear()}`);
+  return `KW ${kalenderwoche(weekStartISO)} · ${von}–${bis}`;
 }
 function weekNumberISO(date){
   // ISO week number
@@ -9344,8 +9383,11 @@ const doExportDocx = async (html, suggestedName) => {
           />
         ) : null}
         <div className="appMain">
-      <div className="topbar">
+      <div className={`topbar${(!isHelpOnlyWindow && view.name === 'week') ? ' topbar--woche' : ''}`}>
         <div className="row" style={{gap:10}}>
+          {(!isHelpOnlyWindow && view.name === 'week') ? (
+            <span className="zettelEtikett">Kalenderwoche {kalenderwoche(view.weekStart)}</span>
+          ) : null}
           {!isHelpOnlyWindow && view.name !== 'week' ? (
             <button
               className="btn"
@@ -9383,10 +9425,19 @@ const doExportDocx = async (html, suggestedName) => {
           ) : null}
           {!isHelpOnlyWindow && view.name === 'week' && (
             <>
-              <div className="weeknav" style={{display:'flex', gap:6, alignItems:'center'}}>
-                <button className="btn" title="Vorherige Woche" aria-label="Vorherige Woche" onClick={()=>goWeekDelta(-1)}><ChevronLeft {...ICON} /></button>
-                <input className="input" style={{width:170}} type="date" min={minDate} max={maxDate} value={selectedDate} onChange={(e)=>onSelectWeekDate(e.target.value)} />
-                <button className="btn" title="Nächste Woche" aria-label="Nächste Woche" onClick={()=>goWeekDelta(1)}><ChevronRight {...ICON} /></button>
+              {/* Ein Streifen: zurück – Woche – vor. Die Woche steht als
+                  lesbarer Text da; das Datumsfeld liegt unsichtbar darüber
+                  und öffnet beim Klick den Kalender des Systems. */}
+              <div className="weeknav">
+                <button className="weeknavPfeil" type="button" title="Vorherige Woche" aria-label="Vorherige Woche" onClick={()=>goWeekDelta(-1)}><ChevronLeft {...ICON} /></button>
+                <label className="weeknavDatum" title="Woche über ein Datum wählen">
+                  <span className="weeknavText">{formatWeekKurz(view.weekStart)}</span>
+                  <input className="weeknavInput" type="date" min={minDate} max={maxDate} value={selectedDate}
+                         aria-label="Woche über ein Datum wählen"
+                         onClick={(e)=>{ try { e.currentTarget.showPicker?.(); } catch {} }}
+                         onChange={(e)=>onSelectWeekDate(e.target.value)} />
+                </label>
+                <button className="weeknavPfeil" type="button" title="Nächste Woche" aria-label="Nächste Woche" onClick={()=>goWeekDelta(1)}><ChevronRight {...ICON} /></button>
               </div>
               {!imArchiv ? (
                 <>
@@ -9939,15 +9990,13 @@ const exportWeekDocx = () => {
 
   return (
     <div className="card wochenKarte">
-      <div className="row wrap" style={{justifyContent:'space-between'}}>
+      <div className="wochenKopfzeile">
         <div className="wochenKopf">
-          <span className="zettelEtikett">Kalenderwoche {weekNumberISO(fromISODate(weekStart)).replace(/^KW (\d+).*$/, "$1")}</span>
           <h2 className="wochenTitel">Wochenübersicht</h2>
           <div className="muted small">{readOnly
             ? 'Archiviertes Schuljahr – klicke auf eine Stunde, um die Planung anzusehen.'
             : 'Klicke auf eine Stunde, um in die Einzelstundenplanung zu zoomen.'}</div>
-          <div className="row wrap" style={{gap:8, marginTop:6}}>
-            <span className="badge">{formatWeekLabel(weekStart)}</span>
+          <div className="row wrap" style={{gap:8}}>
             {/* Der Rhythmus dieser Woche. Er kommt aus dem aktiven
                 Stundenplanmodell, nicht aus einer einzelnen Stunde –
                 deshalb steht er hier oben und sieht anders aus als ein
@@ -9971,7 +10020,7 @@ const exportWeekDocx = () => {
             ) : null}
           </div>
         </div>
-        <div className="row wrap" style={{gap:8}}>
+        <div className="wochenAktionen">
           <button className="btn btnTodos" onClick={onOpenTodos} title="To-do-Checkliste öffnen"
                   aria-label={todayTodoCount ? `To-dos, ${todayTodoCount} für heute` : 'To-dos'}>
             <ClipboardCheck {...ICON_SM} /> To-dos{todayTodoCount ? <span className="zaehler" aria-hidden="true">{todayTodoCount}</span> : null}
@@ -10062,8 +10111,8 @@ const exportWeekDocx = () => {
                    entscheidet das Stylesheet (hell, dunkel, schulfrei). */
                 const cellStyle = {
                   ...(gColor ? {
-                    '--gruppe': surfaceColor(gColor),
-                    '--gruppe-linie': lineColor(gColor),
+                    '--gruppe': kartenFarbe(gColor),
+                    '--gruppe-tinte': kartenTinte(gColor),
                   } : {}),
                   /* Eine Doppelstunde hat doppelt so viel Platz für ihr Thema. */
                   ...(istBlock ? { '--thema-zeilen': 4 * span + 2 } : {}),

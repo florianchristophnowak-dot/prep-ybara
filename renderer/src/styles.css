@@ -106,6 +106,9 @@
   --einband-text: #f3eee2;
   --zettel: #f6f0e1;
   --zettel-text: #1f2440;
+  /* Zettel auf dem Einband. Im Hellen dasselbe Papier; im Dunkeln eine
+     Stufe heller, damit sie sich vom Blau abheben. */
+  --zettel-einband: var(--zettel);
   --klebeband: rgba(226, 216, 189, 0.82);
   --marker-gelb: #f7c948;
   --marker-lila: #d9d0fb;
@@ -251,6 +254,7 @@
   --einband-text: #e9e6dc;
   --zettel: #2a2d38;
   --zettel-text: #ecebe6;
+  --zettel-einband: #555b75;
   --klebeband: rgba(190, 180, 150, 0.30);
   --marker-gelb: #e9b93a;
   --marker-lila: #3b3561;
@@ -328,6 +332,7 @@
     --einband-text: #e9e6dc;
     --zettel: #2a2d38;
     --zettel-text: #ecebe6;
+    --zettel-einband: #555b75;
     --klebeband: rgba(190, 180, 150, 0.30);
     --marker-gelb: #e9b93a;
     --marker-lila: #3b3561;
@@ -3027,6 +3032,7 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 .sidebarMarke .logoBtn:hover .logo { transform: rotate(-2deg) scale(1.04); }
 .sidebarWortmarke { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .sidebarName {
+  --papier: var(--zettel-einband);
   --riss: var(--riss-3);
   color: var(--wortmarke);
   font-size: 28px;
@@ -3041,6 +3047,7 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 
 .sidebar .navGroup { gap: 11px; padding: 0 16px 0 20px; }
 .sidebar .navItem {
+  --papier: var(--zettel-einband);
   align-self: flex-start;
   color: var(--zettel-text);
   padding: 9px 17px 9px 13px;

@@ -151,10 +151,12 @@ import {
   Archive, CalendarCheck, CalendarRange, Check, CircleHelp, ClipboardCheck, ClipboardPaste, Copy, Download, Eraser, Eye,
   FileClock, FileDown, FileText, Grid3x3, Library, Link2, ListTree, Maximize2, MoreHorizontal, NotebookPen, Palmtree,
   GraduationCap, Pencil, Play, Plus, Rows3, Scissors, Search, Settings,
-  Square, Star, Sun, Trash2, Unlink, X,
+  Repeat2, Square, Star, Sun, Trash2, Unlink, Upload, X,
 } from 'lucide-react';
 
 const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr'];
+const WOCHENTAG_LANG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+const MONATSNAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 /* Der Schlüssel eines Stundenplatzes. Er kommt aus dem Doppelstunden-
    Modul, damit dort und hier dieselbe Form gilt. */
 const keyOf = lessonKey;
@@ -371,6 +373,26 @@ function lineColor(hex, dark = isDarkMode()){
 function textColor(hex, dark = isDarkMode()){
   if (!hex) return 'var(--text)';
   return dark ? withLightness(hex, 0.80) : hex;
+}
+
+/* Stundenkarten im Wochenraster: Die gespeicherten Pastelltöne sind als
+   dünne Tönung gedacht. Als vollflächige Karteikarte wären sie zu blass –
+   deshalb derselbe Farbton, etwas satter und eine Spur dunkler. Grau
+   bleibt grau. Im Dunkeln eine tiefe Fläche im selben Ton. */
+function kartenFarbe(hex, dark = isDarkMode()){
+  const c = hexToLch(hex);
+  if (!c) return '';
+  const bunt = c.C >= 0.02;
+  if (dark) return lchToHex(0.42, bunt ? Math.min(c.C * 1.25, 0.10) : c.C, c.H);
+  const L = Math.max(0.82, Math.min(0.92, c.L - 0.035));
+  return lchToHex(L, bunt ? Math.min(Math.max(c.C * 1.3, 0.08), 0.12) : c.C, c.H);
+}
+/* Die Tinte dazu: derselbe Ton, tief genug für kleine Versalien. */
+function kartenTinte(hex, dark = isDarkMode()){
+  const c = hexToLch(hex);
+  if (!c) return '';
+  const bunt = c.C >= 0.02;
+  return lchToHex(dark ? 0.88 : 0.36, bunt ? Math.min(c.C * 1.5, dark ? 0.09 : 0.13) : c.C, c.H);
 }
 
 /* Sequenzen: kräftige Farben, sie tragen Linien und Schrift. */
@@ -1189,6 +1211,25 @@ function formatWeekLabel(weekStartISO){
   const start = fromISODate(weekStartISO);
   const end = addDays(start, 4);
   return `${formatDateDE(toISODate(start))} – ${formatDateDE(toISODate(end))} (${weekNumberISO(start)})`;
+}
+/* Nur die Nummer der Kalenderwoche. */
+function kalenderwoche(weekStartISO){
+  return weekNumberISO(fromISODate(weekStartISO)).replace(/^KW (\d+).*$/, '$1');
+}
+/* Kurzform für die Wochenleiste: „KW 52 · 21.–25.12.2026“. Liegt die
+   Woche über einer Monats- oder Jahresgrenze, steht der Monat an beiden
+   Enden. */
+function formatWeekKurz(weekStartISO){
+  const start = fromISODate(weekStartISO);
+  const end = addDays(start, 4);
+  const zz = (n) => String(n).padStart(2, '0');
+  const bis = `${end.getDate()}.${zz(end.getMonth() + 1)}.${end.getFullYear()}`;
+  const von = start.getMonth() === end.getMonth()
+    ? `${start.getDate()}.`
+    : (start.getFullYear() === end.getFullYear()
+      ? `${start.getDate()}.${zz(start.getMonth() + 1)}.`
+      : `${start.getDate()}.${zz(start.getMonth() + 1)}.${start.getFullYear()}`);
+  return `KW ${kalenderwoche(weekStartISO)} · ${von}–${bis}`;
 }
 function weekNumberISO(date){
   // ISO week number
@@ -4154,7 +4195,7 @@ const NAV_FUSS = [
    zeigte sie den heutigen Stand – als gehörte er zu jenem Jahr. */
 const NAV_ARCHIV = ['week', 'macro', 'year', 'competencies', 'calendar', 'search'];
 
-function Sidebar({ aktiv, onNavigate, imArchiv = false }){
+function Sidebar({ aktiv, onNavigate, imArchiv = false, onLogo = null }){
   const eintrag = ({ id, label, Icon })=>(
     <button
       key={id}
@@ -4173,11 +4214,24 @@ function Sidebar({ aktiv, onNavigate, imArchiv = false }){
   );
   return (
     <nav className="sidebar" aria-label="Ansichten">
+      {/* Bildmarke und Wortmarke stehen oben in der Leiste: Die Leiste ist
+          der Rahmen der App, die Kopfzeile gehört der jeweiligen Ansicht. */}
+      <div className="sidebarMarke">
+        <LogoButton onClick={onLogo || (()=>{})} />
+        <div className="sidebarWortmarke">
+          <span className="sidebarName">Prép-ybara</span>
+          <span className="sidebarFassung">v{APP_VERSION}</span>
+        </div>
+      </div>
       <div className="navGroup">
         {(imArchiv ? NAV_EBENEN.filter(e => NAV_ARCHIV.includes(e.id)) : NAV_EBENEN).map(eintrag)}
       </div>
       <div className="navGroup navGroup--fuss">
         {(imArchiv ? NAV_FUSS.filter(e => e.id === 'help') : NAV_FUSS).map(eintrag)}
+      </div>
+      <div className="sidebarImpressum">
+        <span>Prép-ybara · Version {APP_VERSION}</span>
+        <span>© Florian Nowak</span>
       </div>
     </nav>
   );
@@ -9313,9 +9367,27 @@ const doExportDocx = async (html, suggestedName) => {
 
   return (
     <UiContext.Provider value={uiApi}>
-    <div className="app">
-      <div className="topbar">
+    <div className={`app${isHelpOnlyWindow ? ' app--hilfefenster' : ''}`}>
+      <div className={`appBody${imArchiv ? ' appBody--archiv' : ''}`}>
+        {!isHelpOnlyWindow ? (
+          <Sidebar
+            imArchiv={imArchiv}
+            aktiv={view.name}
+            onLogo={zeigeSplashReplay}
+            onNavigate={(ziel)=>{
+              const ws = view.weekStart;
+              if (ziel === 'macro') setView({ name:'macro', weekStart: ws, startISO: ws, rangeDays: 28 });
+              else if (ziel === 'year') setView({ name:'year', weekStart: ws, focusISO: ws });
+              else setView({ name: ziel, weekStart: ws });
+            }}
+          />
+        ) : null}
+        <div className="appMain">
+      <div className={`topbar${(!isHelpOnlyWindow && view.name === 'week') ? ' topbar--woche' : ''}`}>
         <div className="row" style={{gap:10}}>
+          {(!isHelpOnlyWindow && view.name === 'week') ? (
+            <span className="zettelEtikett">Kalenderwoche {kalenderwoche(view.weekStart)}</span>
+          ) : null}
           {!isHelpOnlyWindow && view.name !== 'week' ? (
             <button
               className="btn"
@@ -9337,8 +9409,13 @@ const doExportDocx = async (html, suggestedName) => {
               }}
             ><ArrowLeft {...ICON} /> Zurück</button>
           ) : null}
-          <LogoButton onClick={zeigeSplashReplay} />
-          <h1>Prép-ybara</h1>
+          {/* Ohne Seitenleiste (Hilfefenster) trägt die Kopfzeile die Marke. */}
+          {isHelpOnlyWindow ? (
+            <>
+              <LogoButton onClick={zeigeSplashReplay} />
+              <h1>Prép-ybara</h1>
+            </>
+          ) : null}
           {viewBadgeLabel ? <span className="badge">{viewBadgeLabel}</span> : null}
         </div>
 
@@ -9348,18 +9425,27 @@ const doExportDocx = async (html, suggestedName) => {
           ) : null}
           {!isHelpOnlyWindow && view.name === 'week' && (
             <>
-              <div className="weeknav" style={{display:'flex', gap:6, alignItems:'center'}}>
-                <button className="btn" title="Vorherige Woche" aria-label="Vorherige Woche" onClick={()=>goWeekDelta(-1)}><ChevronLeft {...ICON} /></button>
-                <input className="input" style={{width:170}} type="date" min={minDate} max={maxDate} value={selectedDate} onChange={(e)=>onSelectWeekDate(e.target.value)} />
-                <button className="btn" title="Nächste Woche" aria-label="Nächste Woche" onClick={()=>goWeekDelta(1)}><ChevronRight {...ICON} /></button>
+              {/* Ein Streifen: zurück – Woche – vor. Die Woche steht als
+                  lesbarer Text da; das Datumsfeld liegt unsichtbar darüber
+                  und öffnet beim Klick den Kalender des Systems. */}
+              <div className="weeknav">
+                <button className="weeknavPfeil" type="button" title="Vorherige Woche" aria-label="Vorherige Woche" onClick={()=>goWeekDelta(-1)}><ChevronLeft {...ICON} /></button>
+                <label className="weeknavDatum" title="Woche über ein Datum wählen">
+                  <span className="weeknavText">{formatWeekKurz(view.weekStart)}</span>
+                  <input className="weeknavInput" type="date" min={minDate} max={maxDate} value={selectedDate}
+                         aria-label="Woche über ein Datum wählen"
+                         onClick={(e)=>{ try { e.currentTarget.showPicker?.(); } catch {} }}
+                         onChange={(e)=>onSelectWeekDate(e.target.value)} />
+                </label>
+                <button className="weeknavPfeil" type="button" title="Nächste Woche" aria-label="Nächste Woche" onClick={()=>goWeekDelta(1)}><ChevronRight {...ICON} /></button>
               </div>
               {!imArchiv ? (
                 <>
-                  <button className="btn" onClick={()=>setShowWeekCopyDialog(true)}>In nächste Woche übernehmen</button>
+                  <button className="btn" onClick={()=>setShowWeekCopyDialog(true)}><Repeat2 {...ICON_SM} /> In nächste Woche übernehmen</button>
                   {capabilities.backupFiles ? (
                     <>
-                      <button className="btn" onClick={()=>exportBackup()}>Backup exportieren</button>
-                      <button className="btn" onClick={()=>importBackup()}>Backup importieren</button>
+                      <button className="btn" onClick={()=>exportBackup()}><Download {...ICON_SM} /> Backup exportieren</button>
+                      <button className="btn" onClick={()=>importBackup()}><Upload {...ICON_SM} /> Backup importieren</button>
                     </>
                   ) : null}
                 </>
@@ -9383,28 +9469,18 @@ const doExportDocx = async (html, suggestedName) => {
         </div>
       ) : null}
 
-      <div className={`appBody${imArchiv ? ' appBody--archiv' : ''}`}>
-        {!isHelpOnlyWindow ? (
-          <Sidebar
-            imArchiv={imArchiv}
-            aktiv={view.name}
-            onNavigate={(ziel)=>{
-              const ws = view.weekStart;
-              if (ziel === 'macro') setView({ name:'macro', weekStart: ws, startISO: ws, rangeDays: 28 });
-              else if (ziel === 'year') setView({ name:'year', weekStart: ws, focusISO: ws });
-              else setView({ name: ziel, weekStart: ws });
-            }}
-          />
-        ) : null}
         <div className="content">
           {mainContent}
         </div>
+        </div>
       </div>
 
-      <div className="appFooter">
-        <span>Prép-ybara, Version {APP_VERSION}</span>
-        <span>© Florian Nowak</span>
-      </div>
+      {isHelpOnlyWindow ? (
+        <div className="appFooter">
+          <span>Prép-ybara, Version {APP_VERSION}</span>
+          <span>© Florian Nowak</span>
+        </div>
+      ) : null}
 
       <SplashOverlay
         visible={splashVisible || splashReplay}
@@ -9913,15 +9989,14 @@ const exportWeekDocx = () => {
 };
 
   return (
-    <div className="card">
-      <div className="row wrap" style={{justifyContent:'space-between'}}>
-        <div>
-          <div style={{fontWeight:800, fontSize:16}}>Wochenübersicht</div>
+    <div className="card wochenKarte">
+      <div className="wochenKopfzeile">
+        <div className="wochenKopf">
+          <h2 className="wochenTitel">Wochenübersicht</h2>
           <div className="muted small">{readOnly
             ? 'Archiviertes Schuljahr – klicke auf eine Stunde, um die Planung anzusehen.'
             : 'Klicke auf eine Stunde, um in die Einzelstundenplanung zu zoomen.'}</div>
-          <div className="row wrap" style={{gap:8, marginTop:6}}>
-            <span className="badge">{formatWeekLabel(weekStart)}</span>
+          <div className="row wrap" style={{gap:8}}>
             {/* Der Rhythmus dieser Woche. Er kommt aus dem aktiven
                 Stundenplanmodell, nicht aus einer einzelnen Stunde –
                 deshalb steht er hier oben und sieht anders aus als ein
@@ -9945,10 +10020,13 @@ const exportWeekDocx = () => {
             ) : null}
           </div>
         </div>
-        <div className="row wrap" style={{gap:8}}>
-          <button className="btn warning" onClick={onOpenTodos} title="To-do-Checkliste öffnen">To-dos{todayTodoCount ? ` (${todayTodoCount})` : ''}</button>
+        <div className="wochenAktionen">
+          <button className="btn btnTodos" onClick={onOpenTodos} title="To-do-Checkliste öffnen"
+                  aria-label={todayTodoCount ? `To-dos, ${todayTodoCount} für heute` : 'To-dos'}>
+            <ClipboardCheck {...ICON_SM} /> To-dos{todayTodoCount ? <span className="zaehler" aria-hidden="true">{todayTodoCount}</span> : null}
+          </button>
           {(!readOnly && typeof onAlsVorlage === 'function') ? (
-            <button className="btn" onClick={onAlsVorlage}
+            <button className="btn btnVorlage" onClick={onAlsVorlage}
                     data-onboarding-target="woche-als-vorlage"
                     title="Die Unterrichtszeiten dieser Woche als Stundenplanvorlage sichern – ohne Planungsinhalte">
               <CalendarRange {...ICON_SM} /> Als Vorlage speichern
@@ -9960,11 +10038,13 @@ const exportWeekDocx = () => {
           {capabilities.pdfExport ? (
             <button className="btn iconBtn-pdf" onClick={exportWeekPdf} title="Als PDF speichern"><FileDown {...ICON_SM} /> PDF Woche</button>
           ) : null}
-          <span className="muted small">Stunden pro Tag:</span>
-          <input className="input" style={{width:90}} type="number" min={1} max={12} value={slots}
-                 disabled={readOnly}
-                 title={readOnly ? 'In der Archivansicht nicht änderbar' : ''}
-                 onChange={(e)=>onChangeSlots(Number(e.target.value||slots))} />
+          <label className="stundenProTag">
+            <span>Stunden/Tag:</span>
+            <input className="input" type="number" min={1} max={12} value={slots}
+                   disabled={readOnly}
+                   title={readOnly ? 'In der Archivansicht nicht änderbar' : ''}
+                   onChange={(e)=>onChangeSlots(Number(e.target.value||slots))} />
+          </label>
         </div>
       </div>
 
@@ -9980,9 +10060,15 @@ const exportWeekDocx = () => {
           const isToday = (dateISO === todayISO);
           return (
             <div key={d} style={{gridColumn: spalteNr(dayIndex), gridRow: kopfZeileNr}}
-                 className={`cellHeader ${info.isOff ? 'dayOffHeader' : ''}`} title={label}>
-              <div style={{fontWeight:700}}>{d}</div>
-              <div className="muted small">{formatDateDE(dateISO)}</div>
+                 className={`cellHeader ${info.isOff ? 'dayOffHeader' : ''}${isToday ? ' is-today' : ''}`} title={label || formatDateDE(dateISO)}>
+              <div className="tagKopf">
+                <span className="tagZahl">{fromISODate(dateISO).getDate()}</span>
+                <span className="tagName">
+                  <span className="tagWochentag">{WOCHENTAG_LANG[dayIndex] || d}</span>
+                  <span className="tagMonat">{isToday ? 'Heute' : MONATSNAMEN[fromISODate(dateISO).getMonth()]}</span>
+                </span>
+                {isToday ? <span className="heuteStempel" aria-hidden="true">Heute!</span> : null}
+              </div>
               {tc ? (
                 <button className="todoHint" onClick={(e)=>{ e.stopPropagation(); if (onOpenTodos) onOpenTodos(); }} title="To-dos ansehen (Inhalt wird erst nach Klick gezeigt)"><NotebookPen {...ICON_SM} /> {tc}</button>
               ) : null}
@@ -9996,7 +10082,17 @@ const exportWeekDocx = () => {
             <React.Fragment key={slotIndex}>
               {slotIndex === 0 ? renderDutyRow(0) : null}
 
-              <div className="slotLabel" style={{gridColumn:1, gridRow: stundenZeileNr(slotIndex)}}>{slotIndex+1}. Stunde</div>
+              <div className="slotLabel" style={{gridColumn:1, gridRow: stundenZeileNr(slotIndex)}}>
+                <span className="slotNummer">{slotIndex+1}.</span>
+                {/* Ist im Kalender eine Startzeit hinterlegt, steht sie hier –
+                    sonst das Wort „Stunde“. */}
+                {(()=>{
+                  const beginn = getLessonStartTime(schoolCalendar, slotIndex);
+                  return beginn
+                    ? <span className="slotWort slotZeit" title={`${slotIndex+1}. Stunde · Beginn ${beginn} Uhr`}>{beginn} Uhr</span>
+                    : <span className="slotWort">Stunde</span>;
+                })()}
+              </div>
               {Array.from({length: DAYS.length}).map((__, dayIndex)=>{
                 const dateISO = toISODate(addDays(fromISODate(weekStart), dayIndex));
                 const info = getDayInfo(dateISO, schoolCalendar);
@@ -10017,10 +10113,17 @@ const exportWeekDocx = () => {
                 const seq = l?.sequenceId ? (sequences?.[l.sequenceId] || null) : null;
                 const gKey = l ? groupKey(l.classGroup, l.subject) : '';
                 const gColor = gKey ? (groupColors?.[gKey]?.color || defaultGroupColor(gKey)) : '';
-                const cellStyle = gColor ? {
-                  borderLeft: `7px solid ${lineColor(gColor)}`,
-                  background: hexToRgba(surfaceColor(gColor), info.isOff ? 0.07 : 0.12),
-                } : undefined;
+                /* Die Farbe der Lerngruppe trägt die ganze Karte. Die Zelle
+                   bekommt sie als Variable; wie stark sie gemischt wird,
+                   entscheidet das Stylesheet (hell, dunkel, schulfrei). */
+                const cellStyle = {
+                  ...(gColor ? {
+                    '--gruppe': kartenFarbe(gColor),
+                    '--gruppe-tinte': kartenTinte(gColor),
+                  } : {}),
+                  /* Eine Doppelstunde hat doppelt so viel Platz für ihr Thema. */
+                  ...(istBlock ? { '--thema-zeilen': 4 * span + 2 } : {}),
+                };
                 /* Der Platz, an dem die Einführung ansetzt. Sie hebt ihn
                    dezent hervor und hängt ihren Hinweis daran – ohne
                    Bildschirmkoordinaten und ohne eigene Zellenlogik. */
@@ -10029,9 +10132,9 @@ const exportWeekDocx = () => {
                 return (
                   <div
                     key={k}
-                    style={{...(cellStyle || {}), gridColumn: spalteNr(dayIndex), gridRow: `${stundenZeileNr(slotIndex)} / span ${zeilenSpan}`}}
+                    style={{...cellStyle, gridColumn: spalteNr(dayIndex), gridRow: `${stundenZeileNr(slotIndex)} / span ${zeilenSpan}`}}
                     data-onboarding-target={istOnboardingPlatz ? 'wochen-freier-platz' : undefined}
-                    className={`lessonCell ${info.isOff ? 'dayOffCell' : ''} ${gKey ? 'hasGroupColor' : ''} ${istBlock ? 'lessonCell--block' : ''} ${dropKey === k ? 'dropTarget' : ''} ${(readOnly && !l) ? 'lessonCell--leer' : ''}${istOnboardingPlatz ? ' lessonCell--onboarding' : ''}`}
+                    className={`lessonCell ${l ? 'lessonCell--belegt' : 'lessonCell--frei'} ${info.isOff ? 'dayOffCell' : ''} ${gKey ? 'hasGroupColor' : ''} ${istBlock ? 'lessonCell--block' : ''} ${dropKey === k ? 'dropTarget' : ''} ${(readOnly && !l) ? 'lessonCell--leer' : ''}${istOnboardingPlatz ? ' lessonCell--onboarding' : ''}`}
                     tabIndex={(readOnly && !l) ? -1 : 0}
                     onClick={()=>{
                       // Im Archiv gibt es an einem leeren Platz nichts anzusehen.
@@ -10152,17 +10255,28 @@ const exportWeekDocx = () => {
                         aria-label="Farbe der Lerngruppe ändern"
                       />
                     ) : null}
-                    <div className="title">{l ? title : (readOnly ? '' : 'Planen…')}</div>
-                    <div className="sub">{sub}</div>
+                    {l ? <span className="zettelRaster" aria-hidden="true" /> : null}
+                    {l ? (
+                      <div className="zettelKopf">
+                        <span className="title">{title}</span>
+                        {sub ? <span className="sub zettelKlasse">{sub}</span> : null}
+                      </div>
+                    ) : (readOnly ? null : (
+                      <div className="zettelLeer"><Plus {...ICON_SM} /> Planen</div>
+                    ))}
+                    {/* Das Thema bricht um, statt abgeschnitten zu werden. Erst
+                        sehr lange Themen werden nach einigen Zeilen gekürzt –
+                        der volle Text steht dann im Tooltip. */}
+                    {(l && l.topic && l.subject) ? (
+                      <div className="zettelThema" lang="de" title={l.topic}>{l.topic}</div>
+                    ) : null}
+                    {(l && !l.topic) ? <span className="zettelOhneThema">Noch kein Thema</span> : null}
                     {istBlock ? (
                       <span className="blockBadge" title={`${stundenBereichLabel(slotIndex, span)} · ${TOTAL_MIN * span} Minuten am Stück`}>
                         <Link2 {...ICON_SM} /> {blockName(span)} · {stundenBereichLabel(slotIndex, span)}
                       </span>
                     ) : null}
-                    {seq ? <span className="badge" style={{borderColor: lineColor(seq.color), color: textColor(seq.color)}}>Sequenz: {seq.name}</span> : null}
-                    {l?.topic
-                      ? <span className="badge">Thema: {l.topic}</span>
-                      : (l || !readOnly) ? <span className="badge">Noch kein Thema</span> : null}
+                    {seq ? <span className="badge zettelSequenz" style={{borderColor: lineColor(seq.color), color: textColor(seq.color)}} title={`Sequenz: ${seq.name}`}>Sequenz: {seq.name}</span> : null}
                     {(()=>{
                       /* Dezentes Kennzeichen, kein Warnsymbol: ein Haken für
                          nachbereitet, ein Punkt für noch Vorgemerktes. */

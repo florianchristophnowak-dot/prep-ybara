@@ -3375,6 +3375,7 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
 }
 .slotNummer { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 .slotWort { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 3px; }
+.slotZeit { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Stundenkarten: farbige Karteikarten mit Klebestreifen */
 .lessonCell {
@@ -3513,6 +3514,7 @@ a.btn.is-disabled { opacity: 0.5; pointer-events: none; }
   .zettelThema { font-size: 15px; }
   .slotNummer { font-size: 26px; }
   .slotWort { font-size: var(--fs-xs); }
+  .slotZeit { font-size: var(--fs-xs); letter-spacing: -0.02em; }
   .topbar, .app .topbar { padding: 16px 18px 4px 22px; }
 }
 

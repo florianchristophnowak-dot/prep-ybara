@@ -10084,7 +10084,14 @@ const exportWeekDocx = () => {
 
               <div className="slotLabel" style={{gridColumn:1, gridRow: stundenZeileNr(slotIndex)}}>
                 <span className="slotNummer">{slotIndex+1}.</span>
-                <span className="slotWort">Stunde</span>
+                {/* Ist im Kalender eine Startzeit hinterlegt, steht sie hier –
+                    sonst das Wort „Stunde“. */}
+                {(()=>{
+                  const beginn = getLessonStartTime(schoolCalendar, slotIndex);
+                  return beginn
+                    ? <span className="slotWort slotZeit" title={`${slotIndex+1}. Stunde · Beginn ${beginn} Uhr`}>{beginn} Uhr</span>
+                    : <span className="slotWort">Stunde</span>;
+                })()}
               </div>
               {Array.from({length: DAYS.length}).map((__, dayIndex)=>{
                 const dateISO = toISODate(addDays(fromISODate(weekStart), dayIndex));

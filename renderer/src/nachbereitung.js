@@ -20,11 +20,10 @@
       bleiben getrennt. Echte IDs einzuführen hiesse, jede vorhandene
       Stunde umzuschreiben.
 
-   3. Die Durchführungsansicht speichert nichts. Sie bekommt einen
-      Abzug der Stunde und hält Restzeit und Phase nur im Arbeits-
-      speicher. Tatsächliche Dauern lassen sich daher nicht übernehmen,
-      ohne eine neue Zeiterfassung zu bauen – und genau die soll für
-      dieses Feature nicht entstehen.
+   3. Die Durchführungsansicht misst inzwischen die tatsächlichen
+      Phasendauern und meldet sie zurück (lesson.durchfuehrung, siehe
+      durchfuehrung.js). Die Nachbereitung liest sie nur – für den
+      Vergleich von Plan und Verlauf. Sie ändert sie nie.
 
    Daraus folgt: die Nachbereitung liegt IN der Stunde, die sie
    betrifft (lesson.review). Es entsteht keine zweite Ablage neben den
@@ -138,11 +137,86 @@ export function normalisiereReview(raw, neueId){
     phaseReviews,
     carryOverItems: normalisiereCarryOver(o.carryOverItems, neueId),
     reviewedAt: text(o.reviewedAt),
+    kurz: normalisiereKurz(o.kurz),
   };
 }
 
 export function leeresReview(){
-  return { status: 'not_reviewed', generalNotes: '', phaseReviews: {}, carryOverItems: [], reviewedAt: '' };
+  return { status: 'not_reviewed', generalNotes: '', phaseReviews: {}, carryOverItems: [], reviewedAt: '', kurz: normalisiereKurz(null) };
+}
+
+/* ---- Die 30-Sekunden-Nachbereitung -----------------------------------
+
+   Vier Fragen direkt nach der Stunde. Sie ersetzen die ausführliche
+   Nachbereitung nicht, sondern schreiben in dieselben Felder: offen
+   gebliebene Phasen bekommen ihren Status und werden vorgemerkt wie
+   sonst auch. Neu sind nur drei kleine Angaben in review.kurz. */
+export const KURZ_UMFANG = [
+  { id: 'voll',      name: 'Vollständig' },
+  { id: 'teilweise', name: 'Teilweise' },
+  { id: 'weniger',   name: 'Deutlich weniger als geplant' },
+];
+export const KURZ_WIEDER = [
+  { id: 'ja',         name: 'Ja' },
+  { id: 'aenderungen', name: 'Mit Änderungen' },
+  { id: 'nein',       name: 'Nein' },
+];
+
+export function normalisiereKurz(raw){
+  const o = (raw && typeof raw === 'object') ? raw : {};
+  return {
+    umfang: KURZ_UMFANG.some(u => u.id === o.umfang) ? o.umfang : '',
+    wieder: KURZ_WIEDER.some(w => w.id === o.wieder) ? o.wieder : '',
+    naechstesMal: String(o.naechstesMal ?? ''),
+  };
+}
+
+export function hatKurz(review){
+  const k = normalisiereKurz(review?.kurz);
+  return Boolean(k.umfang || k.wieder || k.naechstesMal.trim());
+}
+
+/* Wie weit man gekommen ist. "Vollständig" setzt jede Phase ohne Status
+   auf durchgeführt – genau das hätte man sonst Phase für Phase
+   angeklickt. Eine bereits gesetzte Angabe bleibt unberührt. */
+export function setzeUmfang(review, phasen, umfang){
+  const r = normalisiereReview(review);
+  const kurz = { ...r.kurz, umfang: r.kurz.umfang === umfang ? '' : umfang };
+  const phaseReviews = { ...r.phaseReviews };
+  if (kurz.umfang === 'voll') {
+    for (const p of (Array.isArray(phasen) ? phasen : [])) {
+      const id = text(p?.id);
+      if (!id) continue;
+      const bisher = phaseReviews[id] || { executionStatus: '', note: '', unfinishedContent: '' };
+      if (!bisher.executionStatus) phaseReviews[id] = { ...bisher, executionStatus: 'completed' };
+    }
+  }
+  return {
+    ...r, kurz, phaseReviews,
+    status: r.status === 'not_reviewed' ? 'in_progress' : r.status,
+  };
+}
+
+/* Eine Phase als offen geblieben markieren – und für die nächste Stunde
+   vormerken – oder das zurücknehmen. In der Kurzfassung ist das ein
+   Klick: wer "offen" sagt, will es in der nächsten Stunde wiedersehen. */
+export function schalteOffenePhase(review, phase, neueId){
+  const r = normalisiereReview(review);
+  const id = text(phase?.id);
+  if (!id) return r;
+  const bisher = r.phaseReviews[id] || { executionStatus: '', note: '', unfinishedContent: '' };
+  const istOffen = bisher.executionStatus === 'not_completed';
+  const phaseReviews = { ...r.phaseReviews, [id]: { ...bisher, executionStatus: istOffen ? '' : 'not_completed' } };
+  let carryOverItems = r.carryOverItems;
+  if (istOffen) {
+    carryOverItems = carryOverItems.filter(i => !(i.sourcePhaseId === id && i.type === 'unfinished_phase' && i.status === 'open'));
+  } else if (!carryOverItems.some(i => i.sourcePhaseId === id && i.type === 'unfinished_phase' && i.status === 'open')) {
+    carryOverItems = [...carryOverItems, carryOverAusPhase(phase, { neueId })];
+  }
+  return {
+    ...r, phaseReviews, carryOverItems,
+    status: r.status === 'not_reviewed' ? 'in_progress' : r.status,
+  };
 }
 
 /* Ob an einer Stunde überhaupt etwas nachbereitet wurde. Entscheidet,
@@ -151,6 +225,7 @@ export function hatNachbereitung(review){
   const r = normalisiereReview(review);
   return Boolean(
     r.status !== 'not_reviewed'
+    || hatKurz(r)
     || r.generalNotes.trim()
     || Object.keys(r.phaseReviews).length
     || r.carryOverItems.length

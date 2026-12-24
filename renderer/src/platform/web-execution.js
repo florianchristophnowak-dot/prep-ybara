@@ -14,6 +14,7 @@
 const CHANNEL = 'prepybara-execution';
 const REQUEST = 'snapshot:anfrage';
 const DELIVER = 'snapshot:antwort';
+const REPORT = 'durchfuehrung:bericht';
 
 export function hasDocumentPip(){
   return typeof window !== 'undefined' && 'documentPictureInPicture' in window;
@@ -25,6 +26,9 @@ export function createExecutionBridge({ onMount } = {}){
   let letzterSnapshot = null;
   let kanal = null;
   let pipFenster = null;
+  /* Wer im Hauptfenster auf Berichte der Durchführung wartet. */
+  const zuhoerer = new Set();
+  const melde = (bericht)=>{ for (const cb of zuhoerer) { try { cb(bericht); } catch {} } };
 
   const kanalOeffnen = ()=>{
     if (kanal || typeof BroadcastChannel === 'undefined') return kanal;
@@ -33,6 +37,7 @@ export function createExecutionBridge({ onMount } = {}){
       if (e.data?.typ === REQUEST && letzterSnapshot) {
         kanal.postMessage({ typ: DELIVER, snapshot: letzterSnapshot });
       }
+      if (e.data?.typ === REPORT) melde(e.data.bericht);
     });
     return kanal;
   };
@@ -92,8 +97,29 @@ export function createExecutionBridge({ onMount } = {}){
     return { ok: true, art: 'fenster' };
   };
 
+  /* Bericht aus der Durchführung. Im Bild-im-Bild-Fenster läuft die
+     Ansicht im selben Kontext wie die App: dann gehen die Berichte
+     direkt an die Zuhörer. In einem eigenen Fenster (window.open) gibt
+     es dort keine Zuhörer – dann über den Kanal. */
+  const berichten = async (bericht)=>{
+    if (zuhoerer.size) { melde(bericht); return { ok: true }; }
+    if (typeof BroadcastChannel === 'undefined') return { ok: false };
+    const k = new BroadcastChannel(CHANNEL);
+    k.postMessage({ typ: REPORT, bericht });
+    k.close();
+    return { ok: true };
+  };
+  const aufBericht = (cb)=>{
+    if (typeof cb !== 'function') return ()=>{};
+    kanalOeffnen();
+    zuhoerer.add(cb);
+    return ()=> zuhoerer.delete(cb);
+  };
+
   return {
     oeffnen,
+    berichten,
+    aufBericht,
     snapshotHolen: ()=> letzterSnapshot,
     schliessen: ()=>{ try { pipFenster?.close(); } catch {} },
   };
